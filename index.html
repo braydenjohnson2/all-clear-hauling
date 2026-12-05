@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Clear Hauling | Junk Removal & Moving Across Southern California</title>
+<meta name="description" content="Junk removal, hauling, cleanouts and local moving across Southern California. Text a photo for a fast quote: (949) 433-1457.">
+<link rel="icon" href="all-clear-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Stardos+Stencil:wght@700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0e0e0e;
+    --charcoal: #1a1b1b;
+    --steel: #2b2b2b;
+    --line: #3a3a3a;
+    --white: #ffffff;
+    --paper: #f2f2f0;
+    --gray: #b5b5b5;
+    --muted: #5a5a5a;
+    --radius: 6px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    color: var(--black);
+    background: var(--paper);
+    line-height: 1.55;
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  .stencil { font-family: "Stardos Stencil", "Stencil", Impact, serif; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+
+  /* Top bar */
+  .topbar { background: var(--black); color: var(--gray); font-size: .9rem; border-bottom: 1px solid var(--line); }
+  .topbar .wrap { display: flex; justify-content: space-between; gap: 12px; padding: 8px 16px; flex-wrap: wrap; }
+  .topbar a { color: var(--white); text-decoration: none; font-weight: 600; }
+
+  /* Header */
+  header.site { background: var(--charcoal); color: var(--white); position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--line); }
+  header.site .wrap { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; gap: 12px; }
+  .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo img, footer img { mix-blend-mode: lighten; }
+  .logo img { height: 48px; width: auto; display: block; }
+  .logo small { display: block; font-size: .7rem; color: var(--gray); letter-spacing: .14em; text-transform: uppercase; }
+
+  .btn {
+    display: inline-block; text-decoration: none; text-align: center;
+    background: var(--white); color: var(--black); font-weight: 800;
+    padding: 12px 20px; border-radius: var(--radius); border: 2px solid var(--white); cursor: pointer; font-size: 1rem;
+  }
+  .btn:hover { background: var(--paper); }
+  .btn.ghost { background: transparent; color: var(--white); }
+  .btn.ghost:hover { background: rgba(255,255,255,.08); }
+  .btn.dark { background: var(--black); color: var(--white); border-color: var(--black); }
+  .btn.dark:hover { background: var(--steel); }
+
+  /* Hero */
+  .hero {
+    background:
+      linear-gradient(180deg, rgba(14,14,14,.94), rgba(28,28,28,.96)),
+      repeating-linear-gradient(45deg, #161616 0 14px, #1f1f1f 14px 28px);
+    color: var(--white); padding: 64px 0 72px;
+  }
+  .hero h1 { font-size: clamp(2.4rem, 7vw, 4.4rem); line-height: 1.02; margin: 0 0 16px; }
+  .hero h1 .dim { color: var(--gray); }
+  .hero p.lead { font-size: 1.15rem; max-width: 640px; color: #dcdcdc; margin: 0 0 28px; }
+  .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero .trust { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 28px; color: var(--gray); font-weight: 600; font-size: .95rem; }
+  .hero .trust div::before { content: "✓ "; color: var(--white); }
+
+  section { padding: 56px 0; }
+  h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 28px; max-width: 660px; }
+
+  /* Services */
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .card { background: var(--white); border-radius: var(--radius); padding: 20px; border-top: 4px solid var(--black); box-shadow: 0 1px 3px rgba(0,0,0,.07); }
+  .card h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .card .ico { font-size: 1.6rem; margin-bottom: 8px; filter: grayscale(1); }
+
+  /* Pricing */
+  .pricing { background: var(--black); color: var(--white); }
+  .pricing .sub { color: var(--gray); }
+  .price { background: var(--charcoal); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; text-align: center; }
+  .price .amt { font-size: 2.6rem; margin: 4px 0; }
+  .price .lbl { font-weight: 800; font-size: 1.05rem; }
+  .price p { margin: 6px 0 0; color: var(--gray); font-size: .9rem; }
+  .fine { font-size: .85rem; color: #9a9a9a; margin-top: 18px; }
+
+  /* Steps */
+  .steps { counter-reset: s; }
+  .step { position: relative; padding-left: 56px; }
+  .step::before {
+    counter-increment: s; content: counter(s);
+    position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--black); color: var(--white); display: grid; place-items: center; font-weight: 800;
+  }
+  .step h3 { margin: 6px 0 4px; }
+  .step p { margin: 0; color: var(--muted); }
+
+  /* Quote form */
+  .quote { background: var(--white); }
+  form { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+  .full { grid-column: 1 / -1; }
+  label { font-weight: 600; font-size: .92rem; display: block; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%; font: inherit; padding: 11px 12px; border-radius: var(--radius);
+    border: 1.5px solid #cfcfcf; background: #fafafa; color: var(--black);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--black); border-color: var(--black); }
+  textarea { min-height: 110px; resize: vertical; }
+  .send { display: flex; gap: 12px; flex-wrap: wrap; }
+  .send .btn { flex: 1 1 200px; }
+  .quote .btn:not(.dark) { border-color: var(--black); }
+  .note { font-size: .88rem; color: var(--muted); margin: 0; }
+  .err { color: #a3261b; font-weight: 600; font-size: .9rem; min-height: 1.2em; }
+
+
+  /* FAQ */
+  details { background: var(--white); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 10px; }
+  summary { font-weight: 700; cursor: pointer; }
+  details p { margin: 10px 0 0; color: var(--muted); }
+
+  footer { background: var(--charcoal); color: var(--gray); padding: 36px 0 90px; font-size: .92rem; }
+  footer .wrap { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: start; }
+  footer a { color: var(--white); }
+  footer img { height: 44px; display: block; margin-bottom: 6px; }
+  footer .verse { font-style: italic; }
+
+  /* Mobile sticky call bar */
+  .callbar { position: fixed; left: 0; right: 0; bottom: 0; display: none; z-index: 20; border-top: 1px solid var(--line); }
+  .callbar a { flex: 1; text-align: center; padding: 15px 8px; font-weight: 800; text-decoration: none; }
+  .callbar .c1 { background: var(--white); color: var(--black); }
+  .callbar .c2 { background: var(--black); color: var(--white); }
+
+  @media (max-width: 680px) {
+    form { grid-template-columns: 1fr; }
+    header.site .btn, .logo small { display: none; }
+    .callbar { display: flex; }
+    .hero { padding: 44px 0 52px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div>Serving all of Southern California</div>
+    <div><a href="tel:+19494331457">(949) 433-1457</a> · <a href="mailto:allclearoc@gmail.com">allclearoc@gmail.com</a></div>
+  </div>
+</div>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="#top">
+      <img src="all-clear-wordmark.png" alt="All Clear" width="192" height="48">
+      <small>Hauling · Junk Removal · Moving</small>
+    </a>
+    <a class="btn" href="#quote">Get a Free Quote</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <h1 class="stencil">Junk gone.<br><span class="dim">All clear.</span></h1>
+      <p class="lead">Junk removal, cleanouts and local moving across Southern California. Text us a photo and get an upfront price, with no surprise fees.</p>
+      <div class="ctas">
+        <a class="btn" href="sms:+19494331457?&body=Hi%20All%20Clear!%20I%20need%20a%20quote.%20Here%27s%20a%20photo%20of%20what%20needs%20to%20go%3A">Text a Photo for a Quote</a>
+        <a class="btn ghost" href="#quote">Request a Quote Online</a>
+      </div>
+      <div class="trust">
+        <div>Upfront pricing</div>
+        <div>You point, we lift</div>
+        <div>Same-week availability</div>
+        <div>All of SoCal</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <h2 class="stencil">What we haul</h2>
+      <p class="sub">One call clears it out. If it fits in the truck and we can legally dispose of it, we'll take it.</p>
+      <div class="grid">
+        <div class="card"><div class="ico">🛋️</div><h3>Furniture &amp; mattresses</h3><p>Couches, sectionals, beds, dressers, desks, mattresses and box springs.</p></div>
+        <div class="card"><div class="ico">🧊</div><h3>Appliances</h3><p>Fridges, washers, dryers, stoves and other large appliances removed.</p></div>
+        <div class="card"><div class="ico">🏠</div><h3>Cleanouts</h3><p>Garages, storage units, move-outs, rentals and estate cleanouts.</p></div>
+        <div class="card"><div class="ico">🌿</div><h3>Yard debris</h3><p>Branches, green waste, old fencing, patio furniture and outdoor clutter.</p></div>
+        <div class="card"><div class="ico">🔨</div><h3>Construction debris</h3><p>Contractor cleanup and light demolition debris from remodels.</p></div>
+        <div class="card"><div class="ico">🚚</div><h3>Local moving</h3><p>Small moves, single-item pickups and furniture delivery across SoCal.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <div class="wrap">
+      <h2 class="stencil">Simple pricing</h2>
+      <p class="sub">You pay by how much space your stuff takes up. We confirm the price before we lift anything.</p>
+      <div class="grid">
+        <div class="price"><div class="lbl">Truck-bed load</div><div class="amt stencil">$199</div><p>Furniture set, appliance, small garage pile</p></div>
+        <div class="price"><div class="lbl">Half trailer</div><div class="amt stencil">$399</div><p>Room cleanout, big garage job</p></div>
+        <div class="price"><div class="lbl">Full trailer</div><div class="amt stencil">$699</div><p>Full garage, storage unit, estate cleanout</p></div>
+        <div class="price"><div class="lbl">Moving</div><div class="amt stencil">$75/hr</div><p>Plus $150 service and equipment fee</p></div>
+      </div>
+      <p class="fine">Final price depends on volume, weight, item type, location and disposal fees, and is always confirmed before work begins. Some items, such as hazardous materials, paint and chemicals, can't be accepted.</p>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2 class="stencil">How it works</h2>
+      <p class="sub">Three steps, and most quotes come back the same day.</p>
+      <div class="grid steps">
+        <div class="step"><h3>Send a photo</h3><p>Text a picture or fill out the quick form below.</p></div>
+        <div class="step"><h3>Get your price</h3><p>We send you an upfront quote and pick a time that works.</p></div>
+        <div class="step"><h3>We clear it</h3><p>We load it up, sweep up and haul it away. You don't lift a thing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote" id="quote">
+    <div class="wrap">
+      <h2 class="stencil">Get a free quote</h2>
+      <p class="sub">Fill this out and send it by text or email. Photos help us price it fast, so attach them in your text or email after you tap send.</p>
+      <form id="quoteForm" novalidate>
+        <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
+        <div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
+        <div><label for="city">City or ZIP</label><input id="city" name="city" autocomplete="postal-code" placeholder="Your city or ZIP" required></div>
+        <div>
+          <label for="service">What do you need?</label>
+          <select id="service" name="service">
+            <option>Junk removal</option>
+            <option>Furniture / mattress removal</option>
+            <option>Appliance removal</option>
+            <option>Garage or storage cleanout</option>
+            <option>Move-out / estate cleanout</option>
+            <option>Yard debris</option>
+            <option>Construction debris</option>
+            <option>Local move</option>
+          </select>
+        </div>
+        <div>
+          <label for="size">About how much?</label>
+          <select id="size" name="size">
+            <option>A single item or two</option>
+            <option>About a truck bed</option>
+            <option>About half a trailer</option>
+            <option>A full trailer or more</option>
+            <option>Not sure</option>
+          </select>
+        </div>
+        <div><label for="when">When would you like it done?</label><input id="when" name="when" placeholder="e.g. this Saturday morning"></div>
+        <div class="full"><label for="details">What needs to go?</label><textarea id="details" name="details" placeholder="e.g. old sectional couch, 2 mattresses and about 10 boxes in the garage. Second floor, no elevator." required></textarea></div>
+        <div class="full err" id="err" role="alert"></div>
+        <div class="full send">
+          <button type="button" class="btn" data-via="sms">Send by Text</button>
+          <button type="button" class="btn dark" data-via="email">Send by Email</button>
+        </div>
+        <p class="full note">Tapping send opens your messages or email app with your details filled in. Just hit send there. Prefer to talk? Call <a href="tel:+19494331457">(949) 433-1457</a>.</p>
+      </form>
+    </div>
+  </section>
+
+  <section id="areas">
+    <div class="wrap">
+      <h2 class="stencil">We work all of SoCal</h2>
+      <p class="sub">If you're in SoCal, we'll come to you.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2 class="stencil">Questions</h2>
+      <details><summary>Do you really cover all of Southern California?</summary><p>Yes. Send your city or ZIP with your request and we'll confirm a time and an upfront price for your location.</p></details>
+      <details><summary>Do I have to carry anything out?</summary><p>No. Point to it and we'll carry it out from wherever it is: garage, backyard, upstairs or storage unit.</p></details>
+      <details><summary>How do I get an exact price?</summary><p>Text a photo to (949) 433-1457 or use the quote form. We'll send a price before we show up, and confirm it on site before we start.</p></details>
+      <details><summary>What can't you take?</summary><p>Hazardous materials such as paint, chemicals, fuel, asbestos and medical waste. If you aren't sure about something, just ask.</p></details>
+      <details><summary>Do you work with realtors, property managers and contractors?</summary><p>Yes. We handle move-out cleanouts, turnovers and job-site debris. Reach out about repeat or scheduled work.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <img src="all-clear-wordmark.png" alt="All Clear" width="176" height="44">
+      <div>All Clear Hauling LLC</div>
+      <div>Junk removal, cleanouts &amp; local moving</div>
+      <div>Serving all of Southern California</div>
+    </div>
+    <div>
+      <div><a href="tel:+19494331457">(949) 433-1457</a></div>
+      <div><a href="mailto:allclearoc@gmail.com">allclearoc@gmail.com</a></div>
+    </div>
+    <div class="verse">"Whatsoever ye do, do it heartily, as to the Lord." Colossians 3:23</div>
+  </div>
+</footer>
+
+<div class="callbar">
+  <a class="c1" href="sms:+19494331457?&body=Hi%20All%20Clear!%20I%20need%20a%20quote.">💬 Text for Quote</a>
+  <a class="c2" href="tel:+19494331457">📞 Call</a>
+</div>
+
+<script>
+  (function () {
+    var PHONE = "+19494331457";
+    var EMAIL = "allclearoc@gmail.com";
+    var form = document.getElementById("quoteForm");
+    var err = document.getElementById("err");
+
+    function val(id) { return (document.getElementById(id).value || "").trim(); }
+
+    function buildMessage() {
+      return [
+        "New quote request: All Clear Hauling",
+        "Name: " + val("name"),
+        "Phone: " + val("phone"),
+        "Location: " + val("city"),
+        "Service: " + val("service"),
+        "Size: " + val("size"),
+        "When: " + (val("when") || "Flexible"),
+        "Details: " + val("details"),
+        "",
+        "(Photos attached if available)"
+      ].join("\n");
+    }
+
+    form.addEventListener("click", function (e) {
+      var via = e.target && e.target.getAttribute("data-via");
+      if (!via) return;
+      var missing = ["name", "phone", "city", "details"].filter(function (id) { return !val(id); });
+      if (missing.length) {
+        err.textContent = "Please fill in your name, phone, location and what needs to go.";
+        document.getElementById(missing[0]).focus();
+        return;
+      }
+      err.textContent = "";
+      var msg = buildMessage();
+      if (via === "sms") {
+        window.location.href = "sms:" + PHONE + "?&body=" + encodeURIComponent(msg);
+      } else {
+        var subject = "Quote request: " + val("service") + " in " + val("city");
+        window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(msg);
+      }
+    });
+  })();
+</script>
+</body>
+</html>
