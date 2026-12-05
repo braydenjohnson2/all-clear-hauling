@@ -185,7 +185,7 @@
       <h1 class="stencil">Junk gone.<br><span class="dim">All clear.</span></h1>
       <p class="lead">Junk removal, cleanouts and local moving across Southern California. Send us a photo and get an upfront price, with no surprise fees.</p>
       <div class="ctas">
-        <a class="btn" href="#quote" id="heroPhoto">Send a Photo for a Quote</a>
+        <a class="btn photo-quote" href="#quote" id="heroPhoto">Send a Photo for a Quote</a>
         <a class="btn ghost" href="#quote">Request a Quote Online</a>
       </div>
       <div class="trust">
@@ -326,7 +326,7 @@
 </footer>
 
 <div class="callbar">
-  <a class="c1" href="sms:+19494331457?&body=Hi%20All%20Clear!%20I%20need%20a%20quote.">💬 Text for Quote</a>
+  <a class="c1 photo-quote" href="#quote">📷 Photo Quote</a>
   <a class="c2" href="tel:+19494331457">📞 Call</a>
 </div>
 
@@ -357,11 +357,13 @@
       err.textContent = added.length && photos.length === MAX_PHOTOS ? "Up to " + MAX_PHOTOS + " photos." : "";
     });
 
-    // Top "Send a Photo" button: jump to the form and open the photo picker.
-    document.getElementById("heroPhoto").addEventListener("click", function (e) {
-      e.preventDefault();
-      document.getElementById("quote").scrollIntoView({ behavior: "smooth" });
-      photoInput.click();
+    // Photo quote buttons (top of page and bottom phone bar): jump to the form and open the photo picker.
+    Array.prototype.forEach.call(document.querySelectorAll(".photo-quote"), function (el) {
+      el.addEventListener("click", function (e) {
+        e.preventDefault();
+        document.getElementById("quote").scrollIntoView({ behavior: "smooth" });
+        photoInput.click();
+      });
     });
 
     // Shrink a photo to a JPEG no wider/taller than 1600px so it uploads fast.
