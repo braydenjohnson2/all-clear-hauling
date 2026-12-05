@@ -119,6 +119,15 @@
   .quote .btn:not(.dark) { border-color: var(--black); }
   .note { font-size: .88rem; color: var(--muted); margin: 0; }
   .err { color: #a3261b; font-weight: 600; font-size: .9rem; min-height: 1.2em; }
+  #photos { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .photo-pick {
+    display: block; text-align: center; cursor: pointer; font-weight: 700;
+    padding: 18px 12px; border: 2px dashed #bdbdbd; border-radius: var(--radius); background: #fafafa; margin: 0;
+  }
+  .photo-pick:hover { border-color: var(--black); }
+  #photos:focus-visible + .photo-pick { outline: 2px solid var(--black); }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .thumbs img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--radius); border: 1px solid #ddd; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .sent { background: var(--paper); border-left: 4px solid var(--black); border-radius: var(--radius); padding: 18px 20px; }
   .sent h3 { margin: 0 0 6px; font-size: 1.5rem; }
@@ -235,7 +244,7 @@
       <p class="sub">Fill this out and hit send. It comes straight to our phone, and we'll text you back with a price, usually the same day.</p>
       <div class="sent" id="sent" hidden>
         <h3 class="stencil">Got it. Thanks!</h3>
-        <p>Your request was sent. We'll text you back shortly at the number you gave us. If you have photos, text them to <a href="sms:+19494331457">(949) 433-1457</a> to speed up your quote.</p>
+        <p>Your request was sent. We'll text you back shortly at the number you gave us.</p>
       </div>
       <form id="quoteForm" novalidate>
         <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
@@ -266,6 +275,12 @@
         </div>
         <div><label for="when">When would you like it done?</label><input id="when" name="when" placeholder="e.g. this Saturday morning"></div>
         <div class="full"><label for="details">What needs to go?</label><textarea id="details" name="details" placeholder="e.g. old sectional couch, 2 mattresses and about 10 boxes in the garage. Second floor, no elevator." required></textarea></div>
+        <div class="full">
+          <label for="photos">Photos (optional, up to 5)</label>
+          <input id="photos" name="photos" type="file" accept="image/*" multiple>
+          <label class="photo-pick" for="photos">📷 Add photos of what needs to go</label>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
         <div class="hp" aria-hidden="true"><label for="company">Company</label><input id="company" name="company" tabindex="-1" autocomplete="off"></div>
         <div class="full err" id="err" role="alert"></div>
         <div class="full send">
@@ -323,6 +338,55 @@
     var err = document.getElementById("err");
     var btn = document.getElementById("sendBtn");
     var sent = document.getElementById("sent");
+    var photoInput = document.getElementById("photos");
+    var thumbs = document.getElementById("thumbs");
+    var MAX_PHOTOS = 5;
+    var photos = [];
+
+    photoInput.addEventListener("change", function () {
+      var added = Array.prototype.slice.call(photoInput.files || []);
+      photos = photos.concat(added).slice(0, MAX_PHOTOS);
+      photoInput.value = "";
+      thumbs.innerHTML = "";
+      photos.forEach(function (f) {
+        var img = document.createElement("img");
+        img.alt = "Selected photo";
+        img.src = URL.createObjectURL(f);
+        thumbs.appendChild(img);
+      });
+      err.textContent = added.length && photos.length === MAX_PHOTOS ? "Up to " + MAX_PHOTOS + " photos." : "";
+    });
+
+    // Shrink a photo to a JPEG no wider/taller than 1600px so it uploads fast.
+    function shrink(file) {
+      return new Promise(function (resolve) {
+        var img = new Image();
+        var src = URL.createObjectURL(file);
+        img.onload = function () {
+          var max = 1600, w = img.naturalWidth, h = img.naturalHeight;
+          var scale = Math.min(1, max / Math.max(w, h));
+          var c = document.createElement("canvas");
+          c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(src);
+          c.toBlob(function (b) { resolve(b || file); }, "image/jpeg", 0.8);
+        };
+        img.onerror = function () { URL.revokeObjectURL(src); resolve(file); };
+        img.src = src;
+      });
+    }
+
+    function sendPhoto(file, i, total) {
+      return shrink(file).then(function (blob) {
+        var q = "?filename=" + encodeURIComponent("photo-" + (i + 1) + ".jpg") +
+          "&title=" + encodeURIComponent("Photo " + (i + 1) + " of " + total + ": " + val("name")) +
+          "&message=" + encodeURIComponent(val("name") + " · " + val("phone") + " · " + val("city")) +
+          "&tags=camera";
+        return fetch(NTFY + q, { method: "PUT", body: blob }).then(function (r) {
+          if (!r.ok) throw new Error("photo HTTP " + r.status);
+        });
+      });
+    }
 
     function val(id) { return (document.getElementById(id).value || "").trim(); }
 
@@ -334,7 +398,8 @@
         "Service: " + val("service"),
         "Size: " + val("size"),
         "When: " + (val("when") || "Flexible"),
-        "Details: " + val("details")
+        "Details: " + val("details"),
+        "Photos: " + (photos.length ? photos.length + " (coming next)" : "none")
       ].join("\n");
     }
 
@@ -355,6 +420,17 @@
       fetch(url, { method: "POST", body: buildMessage() })
         .then(function (r) {
           if (!r.ok) throw new Error("HTTP " + r.status);
+          // Photos go one by one after the request; a failed photo doesn't undo the request.
+          var chain = Promise.resolve();
+          photos.forEach(function (f, i) {
+            chain = chain.then(function () {
+              btn.textContent = "Sending photo " + (i + 1) + " of " + photos.length + "...";
+              return sendPhoto(f, i, photos.length).catch(function () {});
+            });
+          });
+          return chain;
+        })
+        .then(function () {
           form.hidden = true;
           sent.hidden = false;
           sent.scrollIntoView({ behavior: "smooth", block: "center" });
