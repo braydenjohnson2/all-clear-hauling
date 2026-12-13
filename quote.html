@@ -53,6 +53,8 @@
   .opt b { font-weight: 600; } .opt .price { font-weight: 700; font-size: 1.2rem; }
   .opt ul { grid-column: 2 / -1; margin: 4px 0 0; padding-left: 18px; color: var(--muted); }
   .opt input { margin-top: 3px; }
+  .opt dl { grid-column: 2 / -1; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--muted); } dt, dd { margin: 0; } dd { text-align: right; } dl .sum { color: var(--ink); font-weight: 600; }
   .box { margin-top: 36px; border-top: 2px solid var(--ink); padding-top: 18px; display: grid; gap: 16px; }
   .total { display: flex; justify-content: space-between; align-items: baseline; font: 700 1.9rem "Barlow Condensed", sans-serif; }
   .note { margin-top: 18px; white-space: pre-line; }
@@ -64,7 +66,7 @@
 <header><div class="wrap"><img src="all-clear-wordmark.png" alt="All Clear Hauling" width="160" height="34"></div></header>
 <main class="wrap">
   <div id="bad" hidden><h1>This quote link isn't complete</h1><p class="meta">Open the full link from our text, or text us and we'll send it again.</p></div>
-  <div id="done" class="done" hidden><h1 id="doneTitle"></h1><p class="meta" id="doneText"></p><p class="note" id="doneList"></p><p id="payAgain" style="margin-top:24px" hidden><a class="btn wide" id="payBtn" style="color:#fff"></a></p></div>
+  <div id="done" class="done" hidden><h1 id="doneTitle"></h1><p class="meta" id="doneText"></p><p class="note" id="doneList"></p><div id="payList"></div><p id="payAgain" style="margin-top:24px" hidden><a class="btn wide" id="payBtn" style="color:#fff"></a></p></div>
   <div id="view" hidden>
     <h1 id="title"></h1>
     <p class="meta" id="meta"></p>
@@ -104,6 +106,11 @@
     String(text || "").split("\n").forEach(function (t) { if (t.trim()) ul.appendChild(el("li", "", t.trim())); });
     return ul;
   }
+  function rows(lines, sum) { // what makes up the price
+    var d = el("dl", "num");
+    lines.concat([["Total", sum]]).forEach(function (x, k) { var c = k === lines.length ? "sum" : ""; d.appendChild(el("dt", c, x[0])); d.appendChild(el("dd", c, money(x[1]))); });
+    return d;
+  }
   // Answers are encrypted here with the public key in the quote link. Only the phone that made the quote can read them.
   function b64u(a) { var s = ""; a.forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unb64u(t) { return Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), function (c) { return c.charCodeAt(0); }); }
@@ -121,8 +128,8 @@
     var x = await fetch(NTFY + "?title=" + encodeURIComponent(title) + "&tags=" + tag + "&priority=high", { method: "POST", body: body });
     if (!x.ok) throw new Error("not sent");
   }
-  // Link data: [id, customer, sent date, good-until date, note, [[site, location, work, price, extra work, premium price], ...], pay: F full, D 10% deposit, N after, public key for answers]
-  // Payment link data, sent after the job: ["PAY", quote id, customer, amount, work, public key for answers]
+  // Link data: [id, customer, sent date, good-until date, note, [[site, location, work, price, extra work, premium price, [[price line, amount], ...]], ...], pay: F full, D 10% deposit, N after, public key for answers]
+  // Payment link data, sent after the job: ["PAY", quote id, customer, amount, work, public key for answers, [[site, work, [[price line, amount], ...], total], ...]]
   var q, last = "acq-last";
   if (/[?&]paid=1/.test(location.search)) { // back from Stripe
     var p = null; try { p = JSON.parse(localStorage.getItem(last)); } catch (e) {}
@@ -149,7 +156,18 @@
     $("done").hidden = false; $("payAgain").hidden = false;
     $("doneTitle").textContent = "Payment for " + q[2];
     $("doneText").textContent = paid ? "You already finished the payment page for quote " + q[1] + ". If it went through, you're all set and don't need to pay again." : "Quote " + q[1] + ". The job is done. You'll pay securely on Stripe.";
-    $("doneList").textContent = (q[4] ? q[4] + "\n" : "") + "Total due: " + money(q[3]);
+    var parts = q[6] || [], sum = 0;
+    if (!parts.length) $("doneList").textContent = (q[4] ? q[4] + "\n" : "") + "Total due: " + money(q[3]);
+    else {
+      $("doneList").hidden = true;
+      parts.forEach(function (s) {
+        var d = el("section", "site"), u = list(s[1]); u.className = "muted"; u.style.cssText = "margin:8px 0 0;padding-left:18px";
+        d.appendChild(el("h2", "", s[0])); d.appendChild(u); d.appendChild(rows(s[2], s[3])); $("payList").appendChild(d); sum += s[3];
+      });
+      var box = el("div", "box"), t = el("div", "total num"), off = Math.round((q[3] - sum) * 100) / 100;
+      if (off) { var a = el("div", "num"); a.style.cssText = "display:flex;justify-content:space-between"; a.appendChild(el("span", "", "Agreed change")); a.appendChild(el("span", "", (off < 0 ? "-" : "+") + money(Math.abs(off)))); box.appendChild(a); }
+      t.appendChild(el("span", "", "Total due")); t.appendChild(el("span", "", money(q[3]))); box.appendChild(t); $("payList").appendChild(box);
+    }
     $("payBtn").textContent = "Pay " + money(q[3]); $("payBtn").href = payUrl(q[3], q[1]);
     $("payBtn").addEventListener("click", function () { try { localStorage.setItem(last, JSON.stringify({ id: q[1], who: q[2], due: q[3], lines: q[4], pub: q[5], job: 1 })); } catch (e) {} });
   }
@@ -186,15 +204,16 @@
     var box = el("fieldset", "site"), lg = el("legend"); lg.appendChild(el("h2", "", s[0])); box.appendChild(lg);
     if (s[1]) box.appendChild(el("p", "loc", s[1]));
     var opts = el("div", "opts");
-    function opt(v, name, amount, work, lead) {
+    function opt(v, name, amount, work, lead, lines, sum) {
       var l = el("label", "opt"), r = el("input"); r.type = "radio"; r.name = "s" + i; r.value = v;
       r.addEventListener("change", function () { picks[i] = v; refresh(); });
       l.appendChild(r); l.appendChild(el("b", "", name)); l.appendChild(el("span", "price num", amount));
       if (work) { var u = list(work); if (lead) u.insertBefore(el("li", "", lead), u.firstChild); l.appendChild(u); }
+      if (lines && lines.length) l.appendChild(rows(lines, sum));
       opts.appendChild(l);
     }
-    opt("B", s[5] ? "Basic" : "Accept", money(s[3]), s[2]);
-    if (s[5]) opt("P", "Premium", money(s[5]), s[4] || " ", "Everything in Basic");
+    opt("B", s[5] ? "Basic" : "Accept", money(s[3]), s[2], "", s[6], s[3]);
+    if (s[5]) opt("P", "Premium", money(s[5]), s[4] || " ", "Everything in Basic", s[6] && [["Basic", s[3]], ["Premium work", Math.round((s[5] - s[3]) * 100) / 100]], s[5]);
     opt("N", "No thanks", "", "");
     box.appendChild(opts); $("sites").appendChild(box);
   });
