@@ -1,5 +1,5 @@
 # All Clear Hauling
 
-Junk removal, hauling, cleanouts and local moving across Southern California.
+Debris removal, cleanouts and jobsite cleanup for homeowners and contractors across Southern California.
 
-**Website: [allclearoc.com](https://allclearoc.com)**. Send a photo for a fast, upfront quote.
+**Website: [allclearoc.com](https://allclearoc.com)**
