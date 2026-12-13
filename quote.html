@@ -94,7 +94,7 @@
 (function () {
   var NTFY = "https://ntfy.sh/allclear-quotes-j95a5zpqk6z4s9y7";
   // Stripe payment link (customer-chosen amount). The quote's price and number are filled in from here.
-  var PAY_LINK = "";
+  var PAY_LINK = "https://buy.stripe.com/bJeeV7bU1gY79na8SF0gw00";
   var $ = function (id) { return document.getElementById(id); };
   function money(n) { return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function day(s) { return new Date(s + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); }
@@ -122,11 +122,13 @@
     if (!x.ok) throw new Error("not sent");
   }
   // Link data: [id, customer, sent date, good-until date, note, [[site, location, work, price, extra work, premium price], ...], pay: F full, D 10% deposit, N after, public key for answers]
+  // Payment link data, sent after the job: ["PAY", quote id, customer, amount, work, public key for answers]
   var q, last = "acq-last";
   if (/[?&]paid=1/.test(location.search)) { // back from Stripe
     var p = null; try { p = JSON.parse(localStorage.getItem(last)); } catch (e) {}
     $("done").hidden = false; $("doneTitle").textContent = "Thank you";
-    $("doneText").textContent = p ? "Quote " + p.id + " is accepted and your payment was submitted. Stripe shows your receipt, and we'll text you to confirm the day." : "Your payment was submitted. We'll text you to confirm the day.";
+    if (p && p.job) try { localStorage.setItem("acp-" + p.id, "1"); } catch (e) {}
+    $("doneText").textContent = p && p.job ? "Your payment for quote " + p.id + " was submitted. Thanks for working with us." : p ? "Quote " + p.id + " is accepted and your payment was submitted. Stripe shows your receipt, and we'll text you to confirm the day." : "Your payment was submitted. We'll text you to confirm the day.";
     if (p) {
       $("doneList").textContent = p.lines;
       if (!p.told) notify("Payment to confirm: " + p.who, "moneybag", p.who + " finished the payment page for " + money(p.due) + ". Check Stripe for the exact amount.\nPayRef: " + p.id, p.pub)
@@ -134,25 +136,36 @@
     }
     return;
   }
+  window.addEventListener("hashchange", function () { location.reload(); });
   try {
     var b = atob(location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/"));
     q = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, function (c) { return c.charCodeAt(0); })));
+    if (q[0] === "PAY") { if (!(typeof q[3] === "number" && q[3] >= .5) || !PAY_LINK) throw 0; payPage(); return; }
     if (!q[0] || !q[5].length || !q[5].every(function (s) { return typeof s[3] === "number" && s[3] > 0; })) throw 0;
   } catch (e) { $("bad").hidden = false; return; }
-  window.addEventListener("hashchange", function () { location.reload(); });
+
+  function payPage() {
+    var paid = false; try { paid = localStorage.getItem("acp-" + q[1]); } catch (e) {}
+    $("done").hidden = false; $("payAgain").hidden = false;
+    $("doneTitle").textContent = "Payment for " + q[2];
+    $("doneText").textContent = paid ? "You already finished the payment page for quote " + q[1] + ". If it went through, you're all set and don't need to pay again." : "Quote " + q[1] + ". The job is done. You'll pay securely on Stripe.";
+    $("doneList").textContent = (q[4] ? q[4] + "\n" : "") + "Total due: " + money(q[3]);
+    $("payBtn").textContent = "Pay " + money(q[3]); $("payBtn").href = payUrl(q[3], q[1]);
+    $("payBtn").addEventListener("click", function () { try { localStorage.setItem(last, JSON.stringify({ id: q[1], who: q[2], due: q[3], lines: q[4], pub: q[5], job: 1 })); } catch (e) {} });
+  }
 
   var id = q[0], sites = q[5], key = "acq-" + location.hash.slice(1), picks = sites.map(function () { return null; });
   function price(i) { return picks[i] === "P" ? sites[i][5] : picks[i] === "B" ? sites[i][3] : 0; }
   function total() { return sites.reduce(function (t, s, i) { return t + price(i); }, 0); }
   var plan = PAY_LINK ? q[6] : "N";
   function due(t) { return plan === "F" ? t : plan === "D" ? Math.round(t * 10) / 100 : 0; }
-  function payUrl(amount) { return PAY_LINK + (PAY_LINK.indexOf("?") < 0 ? "?" : "&") + "prefilled_amount=" + Math.round(amount * 100) + "&client_reference_id=" + encodeURIComponent(id); }
+  function payUrl(amount, ref) { return PAY_LINK + (PAY_LINK.indexOf("?") < 0 ? "?" : "&") + "prefilled_amount=" + Math.round(amount * 100) + "&client_reference_id=" + encodeURIComponent(ref || id); }
   function label(i) { return picks[i] === "N" ? "Declined" : (sites[i][5] ? (picks[i] === "P" ? "Premium " : "Basic ") : "") + money(price(i)); }
 
   function finish(r) {
     $("view").hidden = true; $("done").hidden = false;
     $("doneTitle").textContent = r.yes ? "You're all set" : "Thanks for letting us know";
-    $("doneText").textContent = r.yes ? "Quote " + id + " is accepted. We'll text you to confirm the day." : "Quote " + id + " is declined. Text us if anything changes.";
+    $("doneText").textContent = r.yes ? "Quote " + id + " is accepted. We'll text you to confirm the day, and send a payment link after the job is done." : "Quote " + id + " is declined. Text us if anything changes.";
     $("doneList").textContent = r.lines + (r.yes ? "\nTotal: " + money(r.total) : "");
     $("payAgain").hidden = !(r.yes && r.due);
     if (r.yes && r.due) {
@@ -202,7 +215,7 @@
     $("send").disabled = !ready;
     $("send").textContent = !ready ? "Choose an option for each site" : none ? "Decline quote" : due(total()) ? "Accept and pay " + money(due(total())) : "Accept for " + money(total());
     $("dueRow").hidden = !(plan === "D" && total()); $("due").textContent = money(due(total()));
-    $("terms").textContent = "By accepting, you approve the work and price you selected." + (due(total()) ? " You'll pay securely on Stripe." + (plan === "D" ? " The rest is due after the work is done." : "") : "");
+    $("terms").textContent = "By accepting, you approve the work and price you selected." + (due(total()) ? " You'll pay securely on Stripe." + (plan === "D" ? " The rest is due after the work is done." : "") : " Nothing is due now. We'll text a payment link after the job is done.");
     $("jobFields").style.display = none ? "none" : "grid"; $("terms").hidden = none;
   }
   if (sites.length === 1) $("send").textContent = "Choose an option";
