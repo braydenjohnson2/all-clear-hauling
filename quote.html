@@ -137,7 +137,7 @@
       </section>
     </article>
     <div class="inv-do">
-      <div id="invPayBox" hidden><p id="paidNote" hidden>Your payment was submitted. Thank you. Stripe has your receipt, and there's nothing left to do here.</p><a class="btn wide" id="invPay"></a><p class="muted small" style="margin-top:8px">You'll pay securely on Stripe by card or Apple Pay.</p></div>
+      <div id="invPayBox" hidden><p id="paidNote" hidden>Your payment was submitted. Thank you. Stripe has your receipt, and there's nothing left to do here.</p><button class="btn wide" id="invPay" type="button"></button><p class="err" id="payErr" role="alert" style="margin-top:8px"></p><p class="muted small" style="margin-top:8px">You'll pay securely on Stripe by card or Apple Pay.</p></div>
       <button class="btn line wide" id="invPrint" type="button">Save or print a copy</button>
     </div>
   </div>
@@ -301,8 +301,22 @@
     line(shown && shown.p ? "Total" : "Total due", num2(due), "big");
 
     $("say").textContent = says(ver, { a: due })[0]; $("agreeText").textContent = says(ver, { a: due })[1]; $("mailBox").hidden = ver < 2;
-    $("signBtn").textContent = "Sign invoice"; $("invPay").textContent = "Pay " + money(due); $("invPay").href = payUrl(due, q[1]);
-    $("invPay").addEventListener("click", function () { try { localStorage.setItem(last, JSON.stringify({ id: q[1], who: q[2], due: due, lines: q[4], pub: q[5], job: 1, doc: code + (mac ? "." + mac : "") })); } catch (e) {} });
+    $("signBtn").textContent = "Sign invoice"; $("invPay").textContent = "Pay " + money(due);
+    // Stripe's page is made for this exact amount. The customer can't change it there.
+    $("invPay").addEventListener("click", async function () {
+      var btn = $("invPay"), err = $("payErr"); if (btn.disabled) return; err.textContent = "";
+      if (!mac) { err.textContent = "This is an older invoice link. Please text us at (949) 433-1457 for a new one."; return; }
+      btn.disabled = true; btn.textContent = "Opening Stripe...";
+      try {
+        var a = await (await fetch(MAIL, { method: "POST", body: JSON.stringify({ a: "pay", c: code, m: mac }) })).json();
+        if (a.ok && a.paid) { $("paidNote").hidden = false; $("paidNote").textContent = "This invoice is already paid. We received " + money(a.paid) + ". Thank you."; btn.hidden = $("invPayBox").querySelector(".muted").hidden = true; try { localStorage.setItem("acp-" + code, "1"); } catch (x) {} return; }
+        if (!a.ok || !/^https:\/\/checkout\.stripe\.com\//.test(a.url)) throw 0;
+        remember(); location.href = a.url;
+      } catch (x) { err.textContent = "The payment page didn't open, and you weren't charged. Please try again, or text us at (949) 433-1457."; }
+      btn.disabled = false; btn.textContent = "Pay " + money(due);
+    });
+    window.addEventListener("pageshow", function () { $("invPay").disabled = false; $("invPay").textContent = "Pay " + money(due); });
+    function remember() { try { localStorage.setItem(last, JSON.stringify({ id: q[1], who: q[2], due: due, lines: q[4], pub: q[5], job: 1, doc: code + (mac ? "." + mac : "") })); } catch (e) {} }
     $("invPrint").addEventListener("click", function () { print(); });
 
     function mail() {
@@ -373,7 +387,7 @@
   var id = q[0], sites = q[5], key = "acq-" + hash, picks = sites.map(function () { return null; });
   function price(i) { return picks[i] === "P" ? sites[i][5] : picks[i] === "B" ? sites[i][3] : 0; }
   function total() { return sites.reduce(function (t, s, i) { return t + price(i); }, 0); }
-  var plan = PAY_LINK ? q[6] : "N";
+  var plan = "N"; // they pay after the job, from the invoice
   function due(t) { return plan === "F" ? t : plan === "D" ? Math.round(t * 10) / 100 : 0; }
   function payUrl(amount, ref) { return PAY_LINK + (PAY_LINK.indexOf("?") < 0 ? "?" : "&") + "prefilled_amount=" + Math.round(amount * 100) + "&client_reference_id=" + encodeURIComponent(ref || id); }
   function label(i) { return picks[i] === "N" ? "Declined" : (sites[i][5] ? (picks[i] === "P" ? "Premium " : "Basic ") : "") + money(price(i)); }
