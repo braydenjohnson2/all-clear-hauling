@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
 <title>Your quote | All Clear Hauling</title>
-<meta property="og:title" content="Your quote from All Clear Hauling">
-<meta property="og:description" content="Review the work, pick an option and accept or decline.">
+<meta property="og:title" content="All Clear Hauling">
+<meta property="og:description" content="Open your quote or invoice.">
 <meta property="og:image" content="https://allclearoc.com/og-image.png">
 <link rel="icon" href="all-clear-logo.png">
 <link rel="apple-touch-icon" href="all-clear-logo.png">
@@ -60,6 +60,32 @@
   .note { margin-top: 18px; white-space: pre-line; }
   footer { border-top: 1px solid var(--rule); padding: 24px 0 40px; color: var(--muted); }
   footer a, .err a { color: var(--ink); white-space: nowrap; }
+  .sheet { background: var(--white); border: 1px solid var(--rule); padding: 24px 18px; display: grid; gap: 26px; }
+  .inv-top, .inv-info { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; }
+  .inv-top { border-bottom: 2px solid var(--ink); padding-bottom: 18px; }
+  .from { display: flex; gap: 10px; flex-direction: row-reverse; font-size: .95rem; line-height: 1.4; text-align: right; } .from img { width: 52px; height: 52px; display: block; }
+  .inv-info h3 { margin-bottom: 4px; } .inv-info > div { min-width: 0; overflow-wrap: anywhere; }
+  dl.plain { border: 0; padding: 0; margin: 0; color: var(--ink); } #invMeta { font-size: .95rem; } #invMeta dt { color: var(--muted); }
+  .sheet table { width: 100%; border-collapse: collapse; font-size: 1rem; } .sheet th { text-align: left; font-weight: 600; } .sheet .r { text-align: right; white-space: nowrap; padding-left: 10px; }
+  .sheet thead th { border-bottom: 1.5px solid var(--ink); padding: 0 0 8px; font-size: .95rem; } .sheet tbody th { padding: 18px 0 10px; font-weight: 400; }
+  .sheet tbody th h2 { font-size: 1.5rem; } .sheet tbody th ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+  .sheet td { padding: 8px 0; border-top: 1px solid var(--rule); vertical-align: top; } .sheet .sub td { font-weight: 600; }
+  .sums { border-top: 2px solid var(--ink) !important; padding-top: 14px !important; } .sums .big { font: 700 1.9rem/1.1 "Barlow Condensed", sans-serif; }
+  #signForm, #signed { display: grid; gap: 16px; border-top: 2px solid var(--ink); padding-top: 20px; }
+  .pad-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .pad-head b { font-weight: 600; } .pad-head .link { margin-left: 14px; }
+  .pad { position: relative; height: 160px; border: 1.5px solid var(--field); border-radius: 3px; background: var(--white); overflow: hidden; } .pad canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+  .pad > span { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .typed { font: italic 2rem/1.2 "Snell Roundhand", "Brush Script MT", Georgia, serif; overflow-wrap: anywhere; } .pad.typed { display: grid; place-items: center; text-align: center; padding: 10px; }
+  .ink { display: block; width: 100%; max-width: 320px; } .ink path { fill: none; stroke: #111; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .sig-by { border-top: 1px solid var(--ink); padding-top: 8px; max-width: 420px; }
+  .agree { display: grid; grid-template-columns: 20px 1fr; gap: 12px; font-weight: 400; margin: 0; cursor: pointer; } .agree input { margin-top: 3px; }
+  .inv-do { display: grid; gap: 16px; margin-top: 20px; }
+  .inv-top h1, #invNo, .from b { white-space: nowrap; }
+  @media screen and (max-width: 520px) { .from img { display: none; } .inv-info { display: grid; } #invMeta { width: 100%; } }
+  @media print {
+    @page { margin: .55in; } html { font-size: 12px; } body { background: #fff; } .sheet td { padding: 2px 0; } .sheet tbody th { padding: 10px 0 6px; } header, footer, .inv-do, #signForm, #mailed { display: none !important; }
+    main.wrap, .wrap { padding: 0; max-width: none; } .sheet { border: 0; padding: 0; gap: 18px; } .sheet tr, #signed, .sums { break-inside: avoid; } .ink { max-width: 170px; } #signed { gap: 6px; padding-top: 12px; } .sheet { gap: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -67,6 +93,47 @@
 <main class="wrap">
   <div id="bad" hidden><h1>This quote link isn't complete</h1><p class="meta">Open the full link from our text, or text us and we'll send it again.</p></div>
   <div id="done" class="done" hidden><h1 id="doneTitle"></h1><p class="meta" id="doneText"></p><p class="note" id="doneList"></p><div id="payList"></div><p id="payAgain" style="margin-top:24px" hidden><a class="btn wide" id="payBtn" style="color:#fff"></a></p></div>
+  <div id="inv" hidden>
+    <article class="sheet">
+      <div class="inv-top">
+        <div><h1>Invoice</h1><p class="num" id="invNo"></p></div>
+        <div class="from"><img src="all-clear-logo.png" alt="" width="60" height="60"><p><b>All Clear Hauling LLC</b><br>(949) 433-1457<br>allclearoc.com</p></div>
+      </div>
+      <div class="inv-info">
+        <div><h3>Bill to</h3><p id="invTo"></p></div>
+        <dl class="plain num" id="invMeta"></dl>
+      </div>
+      <table class="num" id="invRows"><thead><tr><th scope="col">Description</th><th scope="col" class="r">Qty</th><th scope="col" class="r">Rate</th><th scope="col" class="r">Amount</th></tr></thead></table>
+      <dl class="plain sums num" id="invSums"></dl>
+      <form id="signForm" novalidate>
+        <h2>Sign to approve</h2>
+        <p id="say"></p>
+        <div><label for="signName">Full name</label><input id="signName" maxlength="80" autocomplete="name"></div>
+        <div id="mailBox" hidden><label for="signMail">Email for your signed copy</label><input id="signMail" type="email" inputmode="email" maxlength="120" autocomplete="email"></div>
+        <div>
+          <div class="pad-head"><b id="padLabel">Signature</b><span><button class="link" type="button" id="padClear">Clear</button> <button class="link" type="button" id="padType">Type it instead</button></span></div>
+          <div class="pad" id="padBox"><canvas id="pad" role="img" aria-labelledby="padLabel"></canvas><span class="muted" id="padHint">Sign here</span></div>
+          <div class="pad typed" id="typedBox" hidden>Your name</div>
+        </div>
+        <label class="agree"><input type="checkbox" id="agree"><span id="agreeText"></span></label>
+        <p class="err" id="signErr" role="alert"></p>
+        <button class="btn wide" id="signBtn" type="submit"></button>
+      </form>
+      <section id="signed" hidden>
+        <h2>Signed</h2>
+        <div id="sigBox"></div>
+        <p class="sig-by"><b id="sigName"></b><br><span id="sigWhen"></span></p>
+        <p class="muted small" id="sigSay"></p>
+        <p class="muted small" id="sigId"></p>
+      </section>
+      <section id="mailed" hidden><p id="mailSay" role="status"></p><button class="link" type="button" id="mailAgain" hidden>Try again</button>
+      </section>
+    </article>
+    <div class="inv-do">
+      <div id="invPayBox" hidden><p id="paidNote" style="margin-bottom:12px" hidden>You already finished the payment page for this invoice. If it went through, you don't need to pay again.</p><a class="btn wide" id="invPay"></a><p class="muted small" style="margin-top:8px">You'll pay securely on Stripe by card or Apple Pay.</p></div>
+      <button class="btn line wide" id="invPrint" type="button">Save or print a copy</button>
+    </div>
+  </div>
   <div id="view" hidden>
     <h1 id="title"></h1>
     <p class="meta" id="meta"></p>
@@ -97,6 +164,8 @@
   var NTFY = "https://ntfy.sh/allclear-quotes-j95a5zpqk6z4s9y7";
   // Stripe payment link (customer-chosen amount). The quote's price and number are filled in from here.
   var PAY_LINK = "https://buy.stripe.com/bJeeV7bU1gY79na8SF0gw00";
+  // Emails the signed PDF to the customer and to us (quote-app/email-sender.gs). Blank turns it off.
+  var MAIL = "https://script.google.com/macros/s/AKfycbye_6o1vxm0RYUxOwBYcz0hZuDXzGhcnNkmQfQ6Wurjo51bMV-P4stpvd_TfEqq6d1S/exec";
   var $ = function (id) { return document.getElementById(id); };
   function money(n) { return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function day(s) { return new Date(s + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); }
@@ -123,13 +192,13 @@
     var out = new Uint8Array(77 + ct.length); out.set(mine); out.set(iv, 65); out.set(ct, 77);
     return b64u(out);
   }
-  async function notify(title, tag, body, pub) {
-    if (pub) { body = "Open your quote app to read it.\nBox: " + await seal(body, pub); title = "A customer answered a quote"; tag = "memo"; }
+  async function notify(title, tag, body, pub, open) {
+    if (pub) { body = "Open your quote app to read it.\nBox: " + await seal(body, pub); title = open || "A customer answered a quote"; tag = "memo"; }
     var x = await fetch(NTFY + "?title=" + encodeURIComponent(title) + "&tags=" + tag + "&priority=high", { method: "POST", body: body });
     if (!x.ok) throw new Error("not sent");
   }
   // Link data: [id, customer, sent date, good-until date, note, [[site, location, work, price, extra work, premium price, [[price line, amount], ...]], ...], pay: F full, D 10% deposit, N after, public key for answers]
-  // Payment link data, sent after the job: ["PAY", quote id, customer, amount, work, public key for answers, [[site, work, [[price line, amount], ...], total], ...]]
+  // Payment link data, sent after the job: ["PAY", quote id, customer, amount, work, public key for answers, [[site, work, [[price line, amount], ...], total, address], ...], { d: invoice date, w: work finished }]. Then "." and a 22-character stamp from the owner's app that lets the copy be emailed. A signed copy has "." and the signed record instead.
   var q, last = "acq-last";
   if (/[?&]paid=1/.test(location.search)) { // back from Stripe
     var p = null; try { p = JSON.parse(localStorage.getItem(last)); } catch (e) {}
@@ -138,6 +207,7 @@
     $("doneText").textContent = p && p.job ? "Your payment for quote " + p.id + " was submitted. Thanks for working with us." : p ? "Quote " + p.id + " is accepted and your payment was submitted. Stripe shows your receipt, and we'll text you to confirm the day." : "Your payment was submitted. We'll text you to confirm the day.";
     if (p) {
       $("doneList").textContent = p.lines;
+      if (p.doc) { $("payAgain").hidden = false; $("payBtn").textContent = "Save or print your signed invoice"; $("payBtn").href = "quote.html#" + p.doc; }
       if (!p.told) notify("Payment to confirm: " + p.who, "moneybag", p.who + " finished the payment page for " + money(p.due) + ". Check Stripe for the exact amount.\nPayRef: " + p.id, p.pub)
         .then(function () { p.told = 1; localStorage.setItem(last, JSON.stringify(p)); }).catch(function () {});
     }
@@ -145,31 +215,130 @@
   }
   window.addEventListener("hashchange", function () { location.reload(); });
   try {
-    var b = atob(location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/"));
+    var code = location.hash.slice(1).split("."), open = function (t) { return JSON.parse(new TextDecoder().decode(unb64u(t))); };
+    var b = atob(code[0].replace(/-/g, "+").replace(/_/g, "/"));
     q = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, function (c) { return c.charCodeAt(0); })));
-    if (q[0] === "PAY") { if (!(typeof q[3] === "number" && q[3] >= .5) || !PAY_LINK) throw 0; payPage(); return; }
+    if (q[0] === "PAY") { if (!(typeof q[3] === "number" && q[3] >= .5) || !PAY_LINK) throw 0; var mac = code.filter(function (x, i) { return i && x.length === 22; })[0], rec = code[1] && code[1] !== mac ? open(code[1]) : null; payPage(code[0], rec, mac); return; }
     if (!q[0] || !q[5].length || !q[5].every(function (s) { return typeof s[3] === "number" && s[3] > 0; })) throw 0;
   } catch (e) { $("bad").hidden = false; return; }
 
-  function payPage() {
-    var paid = false; try { paid = localStorage.getItem("acp-" + q[1]); } catch (e) {}
-    $("done").hidden = false; $("payAgain").hidden = false;
-    $("doneTitle").textContent = "Payment for " + q[2];
-    $("doneText").textContent = paid ? "You already finished the payment page for quote " + q[1] + ". If it went through, you're all set and don't need to pay again." : "Quote " + q[1] + ". The job is done. You'll pay securely on Stripe.";
-    var parts = q[6] || [], sum = 0;
-    if (!parts.length) $("doneList").textContent = (q[4] ? q[4] + "\n" : "") + "Total due: " + money(q[3]);
-    else {
-      $("doneList").hidden = true;
-      parts.forEach(function (s) {
-        var d = el("section", "site"), u = list(s[1]); u.className = "muted"; u.style.cssText = "margin:8px 0 0;padding-left:18px";
-        d.appendChild(el("h2", "", s[0])); d.appendChild(u); d.appendChild(rows(s[2], s[3])); $("payList").appendChild(d); sum += s[3];
+  // The invoice: every cost laid out, signed by the customer before they pay.
+  // A signed record keeps a fingerprint (SHA-256) of the exact invoice link, so it can't be moved to a different invoice.
+  // Never edit a statement in place. Add a new version, so older signatures keep the words people agreed to.
+  // The emailed PDF prints the same words, so change says() in quote-app/email-sender.gs too.
+  function says(v, r) {
+    var pay = "I reviewed this invoice. The work listed is finished, and I agree to pay " + money(r.a) + " to All Clear Hauling LLC. If I'm signing for a company, I'm allowed to sign for it.";
+    return { 1: [pay, "I agree to sign this invoice electronically and get it electronically. I can save or print a copy here, or text (949) 433-1457 for a free paper copy or to sign on paper instead. This covers this invoice only."],
+      2: [pay, "I agree to sign this invoice electronically and get it electronically. A copy will be emailed to me. I can also save or print a copy here, or text (949) 433-1457 for a free paper copy or to sign on paper instead. This covers this invoice only."] }[v];
+  }
+  async function mailCopy(code, mac, r) { // plain text body, so browsers send it straight to Google
+    var x = await fetch(MAIL, { method: "POST", body: JSON.stringify({ c: code, m: mac, r: r }), keepalive: true }), a = await x.json();
+    if (!a.ok) throw new Error(a.why);
+  }
+  function num2(n) { return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function cell(tag, cls, text) { return el(tag, cls, text); }
+  function inkPath(s) { // 4 characters a point: x then y. A dot starts a new stroke.
+    return s.split(".").map(function (k) { var d = ""; for (var i = 0; i + 3 < k.length; i += 4) d += (i ? "L" : "M") + parseInt(k.substr(i, 2), 36) + " " + parseInt(k.substr(i + 2, 2), 36); return k.length === 4 ? d + "l1 1" : d; }).join("");
+  }
+  function signature(r) {
+    if (!r.s) return el("div", "typed", r.n);
+    var ns = "http://www.w3.org/2000/svg", v = document.createElementNS(ns, "svg"), d = document.createElementNS(ns, "path");
+    v.setAttribute("viewBox", "0 0 600 " + (r.y || 260)); v.setAttribute("class", "ink"); v.setAttribute("role", "img"); v.setAttribute("aria-label", "Signature of " + r.n); d.setAttribute("d", inkPath(r.s)); v.appendChild(d); return v;
+  }
+  async function print16(text) { var h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))); return Array.from(h, function (c) { return ("0" + c.toString(16)).slice(-2); }).join(""); }
+
+  function payPage(code, shown, mac) { // shown = a signed record opened from the owner's app
+    var ver = MAIL && mac ? 2 : 1, due = q[3], info = q[7] || {}, parts = q[6] || [], store = "acs-" + code, rec = shown || null, paid = false;
+    try { if (!shown) rec = JSON.parse(localStorage.getItem(store)); paid = localStorage.getItem("acp-" + q[1]); } catch (e) {}
+    document.title = "Invoice " + q[1] + " | All Clear Hauling"; $("inv").hidden = false;
+    $("invNo").textContent = q[1]; $("invTo").textContent = q[2];
+    [["Invoice date", info.d && day(info.d)], ["Work finished", info.w && day(info.w)], shown && shown.p ? ["Payment", "Paid in full"] : ["Payment due", "On receipt"]].forEach(function (x) { if (x[1]) { $("invMeta").appendChild(el("dt", "", x[0])); $("invMeta").appendChild(el("dd", "", x[1])); } });
+    var table = $("invRows"), sum = 0;
+    function row(body, name, qty, rate, amount) { var r = el("tr"); r.appendChild(cell("td", "", name)); r.appendChild(cell("td", "r", qty)); r.appendChild(cell("td", "r", rate)); r.appendChild(cell("td", "r", amount)); body.appendChild(r); }
+    if (!parts.length) { var one = el("tbody"); row(one, String(q[4] || "Cleanup work").split("\n").join(", "), "1", num2(due), num2(due)); table.appendChild(one); sum = due; }
+    parts.forEach(function (s) {
+      var body = el("tbody"), r = el("tr"), h = el("th"); h.colSpan = 4; h.scope = "rowgroup";
+      h.appendChild(el("h2", "", s[0])); if (s[4]) h.appendChild(el("p", "muted", s[4])); h.appendChild(list(s[1])); r.appendChild(h); body.appendChild(r);
+      s[2].forEach(function (x) {
+        var m = /^Labor \(([\d.]+) man-hours?\)$/.exec(x[0]), k = m ? Number(m[1]) : 1;
+        row(body, m ? "Labor" : x[0], m ? k + (k === 1 ? " hr" : " hrs") : "1", num2(x[1] / k), num2(x[1]));
       });
-      var box = el("div", "box"), t = el("div", "total num"), off = Math.round((q[3] - sum) * 100) / 100;
-      if (off) { var a = el("div", "num"); a.style.cssText = "display:flex;justify-content:space-between"; a.appendChild(el("span", "", "Agreed change")); a.appendChild(el("span", "", (off < 0 ? "-" : "+") + money(Math.abs(off)))); box.appendChild(a); }
-      t.appendChild(el("span", "", "Total due")); t.appendChild(el("span", "", money(q[3]))); box.appendChild(t); $("payList").appendChild(box);
+      if (parts.length > 1) { var t = el("tr", "sub"), l = el("td", "", "Subtotal for " + s[0]); l.colSpan = 3; t.appendChild(l); t.appendChild(el("td", "r", num2(s[3]))); body.appendChild(t); }
+      table.appendChild(body); sum = Math.round((sum + s[3]) * 100) / 100;
+    });
+    var off = Math.round((due - sum) * 100) / 100, sums = $("invSums");
+    function line(a, b, c) { sums.appendChild(el("dt", c, a)); sums.appendChild(el("dd", c, b)); }
+    if (off) { line("Subtotal", num2(sum)); line("Agreed change", (off < 0 ? "-" : "+") + num2(Math.abs(off))); }
+    line(shown && shown.p ? "Total" : "Total due", num2(due), "big");
+
+    $("say").textContent = says(ver, { a: due })[0]; $("agreeText").textContent = says(ver, { a: due })[1]; $("mailBox").hidden = ver < 2;
+    $("signBtn").textContent = "Sign invoice"; $("invPay").textContent = "Pay " + money(due); $("invPay").href = payUrl(due, q[1]);
+    $("invPay").addEventListener("click", function () { try { localStorage.setItem(last, JSON.stringify({ id: q[1], who: q[2], due: due, lines: q[4], pub: q[5], job: 1, doc: code + (mac ? "." + mac : "") })); } catch (e) {} });
+    $("invPrint").addEventListener("click", function () { print(); });
+
+    function mail() {
+      if (!MAIL || !mac || !rec.e || shown) return;
+      $("mailed").hidden = false; $("mailAgain").hidden = true; $("mailSay").textContent = "Emailing your signed copy to " + rec.e + "...";
+      mailCopy(code, mac, rec).then(function () { rec.sent = 1; try { localStorage.setItem(store, JSON.stringify(rec)); } catch (x) {} $("mailSay").textContent = "Your signed copy was emailed to " + rec.e + "."; })
+        .catch(function () { $("mailSay").textContent = "We couldn't email your copy. Save or print one below."; $("mailAgain").hidden = false; });
     }
-    $("payBtn").textContent = "Pay " + money(q[3]); $("payBtn").href = payUrl(q[3], q[1]);
-    $("payBtn").addEventListener("click", function () { try { localStorage.setItem(last, JSON.stringify({ id: q[1], who: q[2], due: q[3], lines: q[4], pub: q[5], job: 1 })); } catch (e) {} });
+    $("mailAgain").addEventListener("click", mail);
+    function signed() {
+      var w = says(rec.v, rec), box = $("sigBox"); $("signForm").hidden = true; $("signed").hidden = false; box.innerHTML = "";
+      box.appendChild(signature(rec)); $("sigName").textContent = rec.n;
+      $("sigWhen").textContent = new Date(rec.t).toLocaleString("en-US", { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: rec.z, timeZoneName: "short" });
+      $("sigSay").textContent = w[0] + " " + w[1]; $("sigId").textContent = "Signed electronically. Invoice " + q[1] + ", record " + rec.h.slice(0, 16).toUpperCase();
+      $("invPayBox").hidden = !!shown; $("paidNote").hidden = !paid; $("invPay").classList.toggle("line", !!paid); $("invPay").style.color = paid ? "" : "#fff";
+    }
+    if (rec) {
+      signed();
+      if (rec.sent) { $("mailed").hidden = false; $("mailSay").textContent = "Your signed copy was emailed to " + rec.e + "."; } else mail();
+      print16(code).then(function (h) { if (h !== rec.h || rec.a !== due) { $("sigId").textContent = "This signature doesn't match this invoice."; $("sigId").className = "err"; } });
+      return;
+    }
+
+    // Signature pad
+    var pad = $("pad"), g = pad.getContext("2d"), ink = [], now = null, typed = false;
+    function fit() { var b = pad.getBoundingClientRect(), k = window.devicePixelRatio || 1; if (!b.width) return; pad.width = b.width * k; pad.height = b.height * k; draw(); }
+    function high() { var b = pad.getBoundingClientRect(); return Math.round(600 * b.height / b.width); }
+    function draw() {
+      g.setTransform(pad.width / 600, 0, 0, pad.width / 600, 0, 0); g.clearRect(0, 0, 600, 600); g.lineWidth = 4; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#111";
+      ink.forEach(function (s) { g.beginPath(); g.moveTo(s[0][0], s[0][1]); s.forEach(function (p) { g.lineTo(p[0] + .1, p[1]); }); g.stroke(); });
+      $("padHint").hidden = ink.length > 0;
+    }
+    function at(e) { var b = pad.getBoundingClientRect(), c = function (v, m) { return Math.max(0, Math.min(m, Math.round(v * 600 / b.width))); }; return [c(e.clientX - b.left, 600), c(e.clientY - b.top, high())]; }
+    pad.addEventListener("pointerdown", function (e) { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (x) {} now = [at(e)]; ink.push(now); draw(); });
+    pad.addEventListener("pointermove", function (e) { if (!now) return; (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(function (x) { now.push(at(x)); }); draw(); });
+    ["pointerup", "pointercancel"].forEach(function (v) { pad.addEventListener(v, function () { now = null; }); });
+    window.addEventListener("resize", fit); fit();
+    $("padClear").addEventListener("click", function () { ink = []; draw(); });
+    $("padType").addEventListener("click", function () { typed = !typed; $("padBox").hidden = typed; $("padClear").hidden = typed; $("typedBox").hidden = !typed; $("padType").textContent = typed ? "Draw it instead" : "Type it instead"; if (!typed) fit(); });
+    $("signName").addEventListener("input", function () { $("typedBox").textContent = $("signName").value.trim() || "Your name"; });
+    function long() { return ink.reduce(function (t, s) { return t + s.reduce(function (a, p, i) { return i ? a + Math.hypot(p[0] - s[i - 1][0], p[1] - s[i - 1][1]) : a; }, 0); }, 0); }
+    function pack() { // keeps the shape but fits inside one alert
+      function two(v) { return ("0" + v.toString(36)).slice(-2); }
+      for (var gap = 4; ; gap += 2) {
+        var out = ink.map(function (s) { var k = [s[0]]; s.forEach(function (p, i) { var z = k[k.length - 1]; if (Math.hypot(p[0] - z[0], p[1] - z[1]) >= gap || (i === s.length - 1 && i)) k.push(p); }); return k.map(function (p) { return two(p[0]) + two(p[1]); }).join(""); }).join(".");
+        if (out.length <= 1500) return out; if (gap > 60) return out.slice(0, 1500);
+      }
+    }
+
+    $("signForm").addEventListener("submit", async function (e) {
+      e.preventDefault(); var mailTo = $("signMail").value.trim(), btn = $("signBtn"), err = $("signErr"), name = $("signName").value.trim(); if (btn.disabled) return;
+      function stop(t, f) { err.textContent = t; if (f) f.focus(); }
+      if (name.length < 3 || !/\S\s+\S/.test(name)) return stop("Please add your first and last name.", $("signName"));
+      if (ver === 2 && !/^[^\s@,;<>"]{1,64}@[a-z0-9.-]+\.[a-z]{2,}$/i.test(mailTo)) return stop("Please add the email where you want your signed copy.", $("signMail"));
+      if (!typed && long() < 60) return stop("Please sign in the box, or tap Type it instead.");
+      if (!$("agree").checked) return stop("Please check the box to sign electronically.", $("agree"));
+      stop(""); btn.disabled = true; btn.textContent = "Saving...";
+      try {
+        var r = { v: ver, h: await print16(code), n: name, t: new Date().toISOString(), z: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Los_Angeles", a: due, s: typed ? "" : pack(), y: typed ? 0 : high() }; if (ver === 2) r.e = mailTo;
+        if (q[5]) await notify("A customer signed an invoice", "memo", "Invoice signed: " + q[2] + ", " + q[1] + "\nAmount: " + money(due) + "\nSigned by: " + name + "\nSignRef: " + q[1] + "\nSign: " + b64u(new TextEncoder().encode(JSON.stringify(r))), q[5], "A customer signed an invoice");
+        else throw 0;
+        rec = r; try { localStorage.setItem(store, JSON.stringify(r)); } catch (x) {}
+        mail(); signed(); $("signed").scrollIntoView({ block: "start" });
+      } catch (x) { btn.disabled = false; btn.textContent = "Sign invoice"; stop("Your signature didn't save. Check your connection and try again, or text us."); }
+    });
   }
 
   var id = q[0], sites = q[5], key = "acq-" + location.hash.slice(1), picks = sites.map(function () { return null; });
@@ -183,7 +352,7 @@
   function finish(r) {
     $("view").hidden = true; $("done").hidden = false;
     $("doneTitle").textContent = r.yes ? "You're all set" : "Thanks for letting us know";
-    $("doneText").textContent = r.yes ? "Quote " + id + " is accepted. We'll text you to confirm the day, and send a payment link after the job is done." : "Quote " + id + " is declined. Text us if anything changes.";
+    $("doneText").textContent = r.yes ? "Quote " + id + " is accepted. We'll text you to confirm the day, and send an invoice to sign and pay after the job is done." : "Quote " + id + " is declined. Text us if anything changes.";
     $("doneList").textContent = r.lines + (r.yes ? "\nTotal: " + money(r.total) : "");
     $("payAgain").hidden = !(r.yes && r.due);
     if (r.yes && r.due) {
@@ -234,7 +403,7 @@
     $("send").disabled = !ready;
     $("send").textContent = !ready ? "Choose an option for each site" : none ? "Decline quote" : due(total()) ? "Accept and pay " + money(due(total())) : "Accept for " + money(total());
     $("dueRow").hidden = !(plan === "D" && total()); $("due").textContent = money(due(total()));
-    $("terms").textContent = "By accepting, you approve the work and price you selected." + (due(total()) ? " You'll pay securely on Stripe." + (plan === "D" ? " The rest is due after the work is done." : "") : " Nothing is due now. We'll text a payment link after the job is done.");
+    $("terms").textContent = "By accepting, you approve the work and price you selected." + (due(total()) ? " You'll pay securely on Stripe." + (plan === "D" ? " The rest is due after the work is done." : "") : " Nothing is due now. We'll text an invoice to sign and pay after the job is done.");
     $("jobFields").style.display = none ? "none" : "grid"; $("terms").hidden = none;
   }
   if (sites.length === 1) $("send").textContent = "Choose an option";
