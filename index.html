@@ -286,13 +286,12 @@
   <div class="wrap">
     <div class="verse">"Whatsoever ye do, do it heartily, as to the Lord."<cite>Colossians 3:23</cite></div>
     <div class="foot">
-      <div><img src="all-clear-wordmark.png" alt="All Clear" width="160" height="40">All Clear Hauling LLC. Owner-operated in Southern California.</div>
+      <div><img id="mark" src="all-clear-wordmark.png" alt="All Clear" width="160" height="40" style="touch-action:manipulation;-webkit-user-select:none;user-select:none">All Clear Hauling LLC. Owner-operated in Southern California.</div>
       <div class="links">
         <a href="sms:+19494331457">Text (949) 433-1457</a>
         <a href="https://www.facebook.com/profile.php?id=61597121375108" target="_blank" rel="noopener">Facebook</a>
         <a href="https://www.instagram.com/allclearoc/" target="_blank" rel="noopener">Instagram</a>
         <a href="privacy.html">Privacy</a>
-        <a href="quote-maker.html" rel="nofollow">Owner login</a>
       </div>
     </div>
   </div>
@@ -435,6 +434,8 @@
         });
     });
   })();
-</script>
+
+    (function () { var taps = []; document.getElementById("mark").addEventListener("click", function () { var now = Date.now(); taps = taps.filter(function (t) { return now - t < 3000; }).concat(now); if (taps.length >= 5) { taps = []; location.href = "quote-maker.html"; } }); })();
+  </script>
 </body>
 </html>

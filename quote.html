@@ -37,6 +37,7 @@
   label, legend { display: block; font-weight: 600; font-size: 1rem; margin: 0 0 6px; padding: 0; }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
   input:not([type=radio]):not([type=checkbox]), select, textarea { width: 100%; font: inherit; padding: 12px; border: 1.5px solid var(--field); border-radius: 3px; background: var(--white); color: var(--ink); }
+  #when, #time { height: 52px; min-width: 0; }
   .finder { position: relative; }
   .found { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); background: #fff; border: 2px solid var(--ink); border-radius: 4px; overflow: hidden; }
   .found [role=option] { padding: 13px 14px; cursor: pointer; border-bottom: 1px solid var(--rule); line-height: 1.3; }
@@ -154,7 +155,7 @@
         <p class="muted small">Prices cover the work listed above, not trailer space. If the work changes, we'll send an updated quote before doing anything extra.</p>
         <div id="jobFields" style="display:grid;gap:16px">
           <div id="addrs" style="display:grid;gap:16px"></div>
-          <div><label for="when">Day you'd like us to start</label><input id="when" type="date"><p class="muted small">Leave it blank if any day works. We'll text you to confirm.</p></div>
+          <div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px"><div><label for="when">Start day</label><input id="when" type="date"></div><div><label for="time">Start time</label><select id="time"><option value="">Choose</option><option>Any time</option><option>7:00 AM</option><option>8:00 AM</option><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option></select></div></div><p class="muted small">We'll text you to confirm the day and time.</p></div>
           <div><label for="access">Anything we should know (optional)</label><textarea id="access" maxlength="800" placeholder="Where to park, who to meet, any deadline"></textarea><p class="muted small">Please don't put gate or lock codes here. Text those to us.</p></div>
         </div>
         <div><label for="name">Your name</label><input id="name" maxlength="100" autocomplete="name"></div>
@@ -545,7 +546,9 @@
     var used = addrs.filter(function (x, i) { return picks[i] !== "N"; }), short = used.filter(function (x) { return !/\d.*[a-z]{2}|[a-z]{2}.*\d/i.test(x.value); })[0], noZip = used.filter(function (x) { return !/^9\d{4}(-\d{4})?$/.test(x.zip.value.trim()); })[0];
     if (short) return stopAt(short, "Please add the full job address: number, street and city.");
     if (noZip) return stopAt(noZip.zip, "Please add the 5-digit ZIP code for the job.");
-    if (yes && start && start < today) return stopAt($("when"), "Please pick today or a later day.");
+    if (yes && !start) return stopAt($("when"), "Please pick the day you'd like us to start.");
+    if (yes && start < today) return stopAt($("when"), "Please pick today or a later day.");
+    if (yes && !$("time").value) return stopAt($("time"), "Please pick a start time, or choose Any time.");
     if (!name) return stopAt($("name"), "Please add your name.");
     if (more && !/^1?\d{10}$/.test(phone.replace(/\D/g, ""))) return stopAt($("phone"), "Please add your 10-digit mobile number.");
     if (more && mail && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(mail)) return stopAt($("mail"), "Please check your email address.");
@@ -553,7 +556,7 @@
     var r = { yes: yes, total: total(), due: yes ? due(total()) : 0, lines: sites.map(function (s, i) { return s[0] + ": " + label(i); }).join("\n") };
     var body = [q[1] + ", quote " + id, r.lines, yes ? "Total: " + money(r.total) : "", r.due ? "Paying now: " + money(r.due) + " (not confirmed yet)" : "", "Answered by: " + name, more ? "Phone: " + phone : "", more && mail ? "Email: " + mail : "",
       addrs.map(function (x, i) { return picks[i] === "N" ? "" : "Address for " + sites[i][0] + ": " + whole(x); }).filter(Boolean).join("\n"),
-      yes ? "Start: " + (start ? new Date(start + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : "Any day") : "", yes && $("access").value.trim() ? "Notes: " + $("access").value.trim() : "",
+      yes ? "Start: " + new Date(start + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ($("time").value === "Any time" ? ", any time" : " at " + $("time").value) : "", yes && $("access").value.trim() ? "Notes: " + $("access").value.trim() : "",
       "Ref: " + id + " " + picks.join("") + " " + r.total].filter(Boolean).join("\n");
     var was = $("send").textContent; $("send").disabled = true; $("send").textContent = "Sending...";
     notify((yes ? "Quote accepted: " : "Quote declined: ") + q[1], yes ? "white_check_mark" : "x", body, q[7])
