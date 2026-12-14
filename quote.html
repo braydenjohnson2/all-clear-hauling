@@ -91,6 +91,7 @@
 <body>
 <header><div class="wrap"><img src="all-clear-wordmark.png" alt="All Clear Hauling" width="160" height="34"></div></header>
 <main class="wrap">
+  <div id="opening" hidden><p role="status" id="openSay">Opening...</p><button class="btn" type="button" id="openAgain" style="margin-top:16px" hidden>Try again</button></div>
   <div id="bad" hidden><h1>This quote link isn't complete</h1><p class="meta">Open the full link from our text, or text us and we'll send it again.</p><p class="meta small" id="badCode"></p></div>
   <div id="done" class="done" hidden><h1 id="doneTitle"></h1><p class="meta" id="doneText"></p><p class="note" id="doneList"></p><div id="payList"></div><p id="payAgain" style="margin-top:24px" hidden><a class="btn wide" id="payBtn" style="color:#fff"></a></p></div>
   <div id="inv" hidden>
@@ -165,7 +166,7 @@
   // Stripe payment link (customer-chosen amount). The quote's price and number are filled in from here.
   var PAY_LINK = "https://buy.stripe.com/bJeeV7bU1gY79na8SF0gw00";
   // Emails the signed PDF to the customer and to us (quote-app/email-sender.gs). Blank turns it off.
-  var MAIL = "https://script.google.com/macros/s/AKfycbye_6o1vxm0RYUxOwBYcz0hZuDXzGhcnNkmQfQ6Wurjo51bMV-P4stpvd_TfEqq6d1S/exec";
+  var MAIL = "https://script.google.com/macros/s/AKfycbye_6o1vxm0RYUxOwBYcz0hZuDXzGhcnNkmQfQ6Wurjo51bMV-P4stpvd_TfEqq6d1S/exec"; // also opens short links
   var $ = function (id) { return document.getElementById(id); };
   function money(n) { return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function day(s) { return new Date(s + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); }
@@ -214,9 +215,24 @@
     return;
   }
   window.addEventListener("hashchange", function () { location.reload(); });
+  // A short link is 24 letters and numbers: 8 find the scrambled quote in our Google script, 16 unlock it here.
+  var tiny = /^#([A-Za-z0-9]{24})(?![\w-])/.exec(location.hash);
+  if (!tiny) { start(location.hash.slice(1)); return; }
+  function openShort() {
+    $("opening").hidden = false; $("openAgain").hidden = true; $("openSay").textContent = "Opening...";
+    fetch(MAIL + "?l=" + tiny[1].slice(0, 8)).then(function (x) { return x.json(); }).then(async function (a) {
+      if (!a.ok) { $("opening").hidden = true; $("bad").hidden = false; $("badCode").textContent = "This link may have expired."; return; }
+      var b = unb64u(a.d), k = await crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tiny[1].slice(8))), "AES-GCM", false, ["decrypt"]), full;
+      try { full = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, k, b.slice(12))); } catch (e) { full = ""; }
+      $("opening").hidden = true; start(full);
+    }).catch(function () { $("openSay").textContent = "We couldn't open this. Check your connection and try again."; $("openAgain").hidden = false; });
+  }
+  $("openAgain").addEventListener("click", openShort); openShort();
+
+  function start(hash) {
   try {
     // Texting apps can slip spaces or extra characters into a long link, so clean those out first.
-    var got = location.hash.slice(1); try { got = decodeURIComponent(got); } catch (e) {}
+    var got = hash; try { got = decodeURIComponent(got); } catch (e) {}
     got = /^[\w.-]*/.exec(got.replace(/\s+/g, ""))[0];
     var code = got.split("."), open = function (t) { return JSON.parse(new TextDecoder().decode(unb64u(t))); };
     var b = atob(code[0].replace(/-/g, "+").replace(/_/g, "/"));
@@ -344,7 +360,7 @@
     });
   }
 
-  var id = q[0], sites = q[5], key = "acq-" + location.hash.slice(1), picks = sites.map(function () { return null; });
+  var id = q[0], sites = q[5], key = "acq-" + hash, picks = sites.map(function () { return null; });
   function price(i) { return picks[i] === "P" ? sites[i][5] : picks[i] === "B" ? sites[i][3] : 0; }
   function total() { return sites.reduce(function (t, s, i) { return t + price(i); }, 0); }
   var plan = PAY_LINK ? q[6] : "N";
@@ -440,6 +456,7 @@
         var a = el("a", "", "text us your answer"); a.href = "sms:+19494331457?&body=" + encodeURIComponent(body); $("err").appendChild(a); $("err").append(".");
       });
   });
+  }
 })();
 </script>
 </body>
