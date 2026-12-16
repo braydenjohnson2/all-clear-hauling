@@ -204,9 +204,11 @@
     var out = new Uint8Array(77 + ct.length); out.set(mine); out.set(iv, 65); out.set(ct, 77);
     return b64u(out);
   }
-  async function notify(title, tag, body, pub, open) {
-    if (pub) { body = "Open your quote app to read it.\nBox: " + await seal(body, pub); title = open || "A customer answered a quote"; tag = "memo"; }
-    var x = await fetch(NTFY + "?title=" + encodeURIComponent(title) + "&tags=" + tag + "&priority=high", { method: "POST", body: body });
+  // Alerts go to a channel anyone with its name could read, so the title says only what happened, and the details are locked for the quote app.
+  // Tapping the alert opens the quote app.
+  async function notify(title, body, pub) {
+    if (pub) body = "Tap to open your quote app for the details.\n\n\n\nLocked so only your app can read it:\nBox: " + await seal(body, pub);
+    var x = await fetch(NTFY + "?title=" + encodeURIComponent(title) + "&priority=high&click=" + encodeURIComponent(new URL("quote-maker.html", location.href).href), { method: "POST", body: body });
     if (!x.ok) throw new Error("not sent");
   }
   // Link data: [id, customer, sent date, good-until date, note, [[site, location, work, price, extra work, premium price, [[price line, amount], ...]], ...], pay: F full, D 10% deposit, N after, public key for answers]
@@ -220,7 +222,7 @@
     if (p) {
       $("doneList").textContent = p.lines;
       if (p.doc) { $("payAgain").hidden = false; $("payBtn").textContent = "Save or print your signed invoice"; $("payBtn").href = "quote.html#" + p.doc; }
-      if (!p.told) notify("Payment to confirm: " + p.who, "moneybag", p.who + " finished the payment page for " + money(p.due) + ". Check Stripe for the exact amount.\nPayRef: " + p.id, p.pub)
+      if (!p.told) notify("Payment made on " + p.id + ". Check Stripe", p.who + " finished the payment page for " + money(p.due) + ". Check Stripe for the exact amount.\nPayRef: " + p.id, p.pub)
         .then(function () { p.told = 1; localStorage.setItem(last, JSON.stringify(p)); }).catch(function () {});
     }
     return;
@@ -377,7 +379,7 @@
       stop(""); btn.disabled = true; btn.textContent = "Saving...";
       try {
         var r = { v: ver, h: await print16(code), n: name, t: new Date().toISOString(), z: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Los_Angeles", a: due, s: typed ? "" : pack(), y: typed ? 0 : high() }; if (ver === 2) r.e = mailTo;
-        if (q[5]) await notify("A customer signed an invoice", "memo", "Invoice signed: " + q[2] + ", " + q[1] + "\nAmount: " + money(due) + "\nSigned by: " + name + "\nSignRef: " + q[1] + "\nSign: " + b64u(new TextEncoder().encode(JSON.stringify(r))), q[5], "A customer signed an invoice");
+        if (q[5]) await notify("Invoice " + q[1] + " signed. Payment is next", "Invoice signed: " + q[2] + ", " + q[1] + "\nAmount: " + money(due) + "\nSigned by: " + name + "\nSignRef: " + q[1] + "\nSign: " + b64u(new TextEncoder().encode(JSON.stringify(r))), q[5]);
         else throw 0;
         rec = r; try { localStorage.setItem(store, JSON.stringify(r)); } catch (x) {}
         mail(); signed(); $("signed").scrollIntoView({ block: "start" });
@@ -559,7 +561,7 @@
       yes ? "Start: " + new Date(start + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ($("time").value === "Any time" ? ", any time" : " at " + $("time").value) : "", yes && $("access").value.trim() ? "Notes: " + $("access").value.trim() : "",
       "Ref: " + id + " " + picks.join("") + " " + r.total].filter(Boolean).join("\n");
     var was = $("send").textContent; $("send").disabled = true; $("send").textContent = "Sending...";
-    notify((yes ? "Quote accepted: " : "Quote declined: ") + q[1], yes ? "white_check_mark" : "x", body, q[7])
+    notify((yes ? "Quote " + id + " accepted" + (r.due ? ", paying now" : "") : "Quote " + id + " declined"), body, q[7])
       .then(function () { try { localStorage.setItem(key, JSON.stringify(r)); localStorage.setItem(last, JSON.stringify({ id: id, who: q[1], due: r.due, lines: r.lines, pub: q[7] })); } catch (e) {}
         finish(r); if (r.due) location.href = payUrl(r.due); })
       .catch(function () {
