@@ -208,6 +208,8 @@
   // Tapping the alert opens the quote app.
   async function notify(title, body, pub) {
     if (pub) body = "Tap to open your quote app for the details.\n\n\n\nLocked so only your app can read it:\nBox: " + await seal(body, pub);
+    // ntfy.sh no longer takes alerts straight from web pages, so they go through our Google script. The direct way stays as a backup.
+    try { var a = await (await fetch(MAIL, { method: "POST", body: JSON.stringify({ a: "alert", t: title, b: body, c: 1 }) })).json(); if (a.ok) return; } catch (e) {}
     var x = await fetch(NTFY + "?title=" + encodeURIComponent(title) + "&priority=high&click=" + encodeURIComponent(new URL("quote-maker.html", location.href).href), { method: "POST", body: body });
     if (!x.ok) throw new Error("not sent");
   }
