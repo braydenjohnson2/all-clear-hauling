@@ -241,15 +241,17 @@
   }
   // Alerts go to a channel anyone with its name could read, so the title says only what happened, and the details are locked for the quote app.
   // Tapping the alert opens the quote app.
-  async function notify(title, body, pub) {
+  // mail is only for the email to us, never the phone alert: { j: subject, d: first lines }.
+  function who(name, phone) { var d = String(phone || "").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, ""); return [name, d.length === 10 ? "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6) : phone].filter(Boolean).join(", "); }
+  async function notify(title, body, pub, mail) {
     var box = pub ? await seal(body, pub) : ""; if (pub) body = "Tap to open your quote app for the details.\n\n\n\nLocked so only your app can read it:\nBox: " + box;
     // ntfy.sh no longer takes alerts straight from web pages, so they go through our Google script. The direct way stays as a backup.
-    try { await acSend(MAIL, { t: title, b: body, c: 1 }, box); return; } catch (e) {}
+    try { await acSend(MAIL, Object.assign({ t: title, b: body, c: 1 }, mail), box); return; } catch (e) {}
     var x = await fetch(NTFY + "?title=" + encodeURIComponent(title) + "&priority=high&click=" + encodeURIComponent(new URL("quote-maker.html", location.href).href), { method: "POST", body: body });
     if (!x.ok) throw new Error("not sent");
   }
   // Link data: [id, customer, sent date, good-until date, note, [[site, location, work, price, extra work, premium price, [[price line, amount], ...]], ...], pay: F full, D 10% deposit, N after, public key for answers, what we know: { n: name, p: phone, e: email, d: the day we set, t: the time we set }]
-  // Payment link data, sent after the job: ["PAY", quote id, customer, amount, work, public key for answers, [[site, work, [[price line, amount], ...], total, address], ...], { d: invoice date, w: work finished, n: name, e: email }]. Then "." and a 22-character stamp from the owner's app that lets the copy be emailed. A signed copy has "." and the signed record instead.
+  // Payment link data, sent after the job: ["PAY", quote id, customer, amount, work, public key for answers, [[site, work, [[price line, amount], ...], total, address], ...], { d: invoice date, w: work finished, n: name, e: email, p: phone }]. Then "." and a 22-character stamp from the owner's app that lets the copy be emailed. A signed copy has "." and the signed record instead.
   var q, last = "acq-last";
   if (/[?&]paid=1/.test(location.search)) { // back from Stripe
     var p = null; try { p = JSON.parse(localStorage.getItem(last)); } catch (e) {}
@@ -259,7 +261,7 @@
     if (p) {
       $("doneList").textContent = p.lines;
       if (p.doc) { $("payAgain").hidden = false; $("payBtn").textContent = "Save or print your signed invoice"; $("payBtn").href = "quote.html#" + p.doc; }
-      if (!p.told) notify("Payment made on " + p.id + ". Check Stripe", p.who + " finished the payment page for " + money(p.due) + ". Check Stripe for the exact amount.\nPayRef: " + p.id, p.pub)
+      if (!p.told) notify("Payment made on " + p.id + ". Check Stripe", p.who + " finished the payment page for " + money(p.due) + ". Check Stripe for the exact amount.\nPayRef: " + p.id, p.pub, { j: "Payment made: " + who(p.name || p.who, p.phone), d: [p.name || p.who, who("", p.phone), "Invoice " + p.id + ", " + money(p.due), "Check Stripe to confirm the money came in."].filter(Boolean).join("\n") })
         .then(function () { p.told = 1; localStorage.setItem(last, JSON.stringify(p)); }).catch(function () {});
     }
     return;
@@ -356,7 +358,7 @@
       btn.disabled = false; btn.textContent = "Pay " + money(due);
     });
     window.addEventListener("pageshow", function () { $("invPay").disabled = false; $("invPay").textContent = "Pay " + money(due); });
-    function remember() { try { localStorage.setItem(last, JSON.stringify({ id: q[1], who: q[2], due: due, lines: q[4], pub: q[5], job: 1, doc: code + (mac ? "." + mac : "") })); } catch (e) {} }
+    function remember() { try { localStorage.setItem(last, JSON.stringify({ id: q[1], who: q[2], due: due, lines: q[4], pub: q[5], name: rec && rec.n || info.n || q[2], phone: info.p || "", job: 1, doc: code + (mac ? "." + mac : "") })); } catch (e) {} }
     $("invPrint").addEventListener("click", function () { print(); });
 
     function mail() {
@@ -417,7 +419,8 @@
       stop(""); btn.disabled = true; btn.textContent = "Saving...";
       try {
         var r = { v: ver, h: await print16(code), n: name, t: new Date().toISOString(), z: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Los_Angeles", a: due, s: typed ? "" : pack(), y: typed ? 0 : high() }; if (ver === 2) r.e = mailTo;
-        if (q[5]) await notify("Invoice " + q[1] + " signed. Payment is next", "Invoice signed: " + q[2] + ", " + q[1] + "\nAmount: " + money(due) + "\nSigned by: " + name + "\nSignRef: " + q[1] + "\nSign: " + b64u(new TextEncoder().encode(JSON.stringify(r))), q[5]);
+        if (q[5]) await notify("Invoice " + q[1] + " signed. Payment is next", "Invoice signed: " + q[2] + ", " + q[1] + "\nAmount: " + money(due) + "\nSigned by: " + name + "\nSignRef: " + q[1] + "\nSign: " + b64u(new TextEncoder().encode(JSON.stringify(r))), q[5],
+          { j: "Signed: " + who(name, info.p), d: [name, who("", info.p), q[2] !== name ? q[2] : "", parts.map(function (s) { return s[4]; }).filter(Boolean).join("\n"), "Invoice " + q[1] + ", " + money(due)].filter(Boolean).join("\n") });
         else throw 0;
         rec = r; try { localStorage.setItem(store, JSON.stringify(r)); } catch (x) {}
         mail(); signed(); $("signed").scrollIntoView({ block: "start" });
