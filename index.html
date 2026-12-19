@@ -413,12 +413,25 @@
     function val(id) { return (document.getElementById(id).value || "").trim(); }
 
     // Opens our quote app with this request filled in, so nobody types it twice. The details sit after the #, which is never sent to a server.
-    function quoteLink() {
-      var s = "", o = { k: who(), n: val("name"), p: val("phone"), e: val("email"), a: where.whole(), s: val("service"), x: val("details").slice(0, 500) };
+    var reqId = Array.from(crypto.getRandomValues(new Uint8Array(9)), function (c) { return ("0" + c.toString(16)).slice(-2); }).join("");
+    function quoteCode() {
+      var o = { i: reqId, k: who(), n: val("name"), p: val("phone"), e: val("email"), a: where.whole(), s: val("service"), x: val("details").slice(0, 500) };
       if (who() === "Contractor" && val("business")) o.b = val("business");
       if (val("when")) { o.d = val("when"); o.t = val("time"); }
-      new TextEncoder().encode(JSON.stringify(o)).forEach(function (c) { s += String.fromCharCode(c); });
-      return "https://allclearoc.com/quote-maker.html#req=" + btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      if (photos.length) o.h = photos.length;
+      return b64u(new TextEncoder().encode(JSON.stringify(o)));
+    }
+    function quoteLink() { return "https://allclearoc.com/quote-maker.html#req=" + quoteCode(); }
+    function b64u(a) { var s = ""; a.forEach(function (c) { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+    // A locked copy for the "New requests" list in our quote app. This is the public half of the key: it can only lock.
+    var LOCK = "BNFE2nWNZ2K5-3U1RBNO4VlqHA07rxj9m2RKfQCDVelhCJzZKnS_ori9lzou4pK-7NOhMq_tEKMBauCabD56Tbc";
+    async function locked(text) {
+      var ec = { name: "ECDH", namedCurve: "P-256" }, pub = Uint8Array.from(atob(LOCK.replace(/-/g, "+").replace(/_/g, "/")), function (c) { return c.charCodeAt(0); });
+      var me = await crypto.subtle.generateKey(ec, false, ["deriveBits"]), mine = new Uint8Array(await crypto.subtle.exportKey("raw", me.publicKey));
+      var bits = await crypto.subtle.deriveBits({ name: "ECDH", public: await crypto.subtle.importKey("raw", pub, ec, false, []) }, me.privateKey, 256);
+      var key = await crypto.subtle.deriveKey({ name: "HKDF", hash: "SHA-256", salt: mine, info: new TextEncoder().encode("all-clear-answer") }, await crypto.subtle.importKey("raw", bits, "HKDF", false, ["deriveKey"]), { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+      var iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(text))), out = new Uint8Array(77 + ct.length);
+      out.set(mine); out.set(iv, 65); out.set(ct, 77); return b64u(out);
     }
 
     function buildMessage() { // the first lines are what shows on the lock screen
@@ -455,7 +468,8 @@
       btn.textContent = "Sending...";
       var title = "New request from a " + who().toLowerCase() + ": " + val("service") + ", " + where.whole() + (photos.length ? " (" + photos.length + (photos.length === 1 ? " photo)" : " photos)") : "");
       var url = NTFY + "?title=" + encodeURIComponent(title) + "&priority=high";
-      relay({ t: title, b: buildMessage() })
+      locked("Req: " + quoteCode()).catch(function () { return ""; })
+        .then(function (k) { return relay({ t: title, b: buildMessage(), k: k }); })
         .catch(function () { return fetch(url, { method: "POST", body: buildMessage() }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); }); })
         .then(function () {
           // Photos go one by one after the request; a failed photo doesn't undo the request.
