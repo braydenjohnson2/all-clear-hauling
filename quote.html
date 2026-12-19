@@ -203,6 +203,7 @@
 </main>
 <footer><div class="wrap">All Clear Hauling LLC. Questions? <a href="sms:+19494331457">Text (949) 433-1457</a></div></footer>
 <script src="address.js"></script>
+<script src="send.js"></script>
 <script>
 (function () {
   var NTFY = "https://ntfy.sh/allclear-quotes-j95a5zpqk6z4s9y7";
@@ -241,9 +242,9 @@
   // Alerts go to a channel anyone with its name could read, so the title says only what happened, and the details are locked for the quote app.
   // Tapping the alert opens the quote app.
   async function notify(title, body, pub) {
-    if (pub) body = "Tap to open your quote app for the details.\n\n\n\nLocked so only your app can read it:\nBox: " + await seal(body, pub);
+    var box = pub ? await seal(body, pub) : ""; if (pub) body = "Tap to open your quote app for the details.\n\n\n\nLocked so only your app can read it:\nBox: " + box;
     // ntfy.sh no longer takes alerts straight from web pages, so they go through our Google script. The direct way stays as a backup.
-    try { var a = await (await fetch(MAIL, { method: "POST", body: JSON.stringify({ a: "alert", t: title, b: body, c: 1 }) })).json(); if (a.ok) return; } catch (e) {}
+    try { await acSend(MAIL, { t: title, b: body, c: 1 }, box); return; } catch (e) {}
     var x = await fetch(NTFY + "?title=" + encodeURIComponent(title) + "&priority=high&click=" + encodeURIComponent(new URL("quote-maker.html", location.href).href), { method: "POST", body: body });
     if (!x.ok) throw new Error("not sent");
   }

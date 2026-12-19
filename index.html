@@ -309,13 +309,14 @@
   </div>
 </footer>
 
+<script src="send.js"></script>
 <script>
   (function () {
     // Quote requests are pushed to this ntfy topic; subscribe to it in the ntfy app.
     var NTFY = "https://ntfy.sh/allclear-quotes-j95a5zpqk6z4s9y7";
     // ntfy.sh no longer takes alerts straight from web pages, so they go through our Google script (quote-app/email-sender.gs).
     var RELAY = "https://script.google.com/macros/s/AKfycbye_6o1vxm0RYUxOwBYcz0hZuDXzGhcnNkmQfQ6Wurjo51bMV-P4stpvd_TfEqq6d1S/exec";
-    function relay(o) { return fetch(RELAY, { method: "POST", body: JSON.stringify(Object.assign({ a: "alert" }, o)) }).then(function (r) { return r.json(); }).then(function (a) { if (!a.ok) throw new Error("not sent"); }); }
+    function relay(o) { return acSend(RELAY, o, o.k || ""); }
     function base64(blob) { return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(String(f.result).split(",")[1]); }; f.onerror = no; f.readAsDataURL(blob); }); }
     var form = document.getElementById("quoteForm");
     var err = document.getElementById("err");
