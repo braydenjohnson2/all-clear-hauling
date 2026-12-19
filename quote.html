@@ -94,6 +94,11 @@
   .ink { display: block; width: 100%; max-width: 320px; } .ink path { fill: none; stroke: #111; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
   .sig-by { border-top: 1px solid var(--ink); padding-top: 8px; max-width: 420px; }
   .agree { display: grid; grid-template-columns: 20px 1fr; gap: 12px; font-weight: 400; margin: 0; cursor: pointer; } .agree input { margin-top: 3px; }
+  #check, #boxes, #addrs { display: grid; gap: 16px; } #check h2 { font-size: 1.5rem; } #boxes:not(:has(> :not([hidden]))) { display: none; }
+  .known { grid-template-columns: auto 1fr; gap: 8px 18px; margin: 0; padding: 14px; border: 1.5px solid var(--field); border-radius: 3px; background: var(--white); } .known dt { font-size: 1rem; } .known dd { text-align: left; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+  .two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; } .more summary { cursor: pointer; padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; } .more label { margin-top: 8px; }
+  #check .agree { padding: 14px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--white); font-weight: 600; }
+  .plainopt { cursor: default; grid-template-columns: 1fr auto; } .plainopt ul, .plainopt dl { grid-column: 1 / -1; }
   .inv-do { display: grid; gap: 16px; margin-top: 20px; }
   .inv-top h1, #invNo, .from b { white-space: nowrap; }
   @media screen and (max-width: 520px) { .from img { display: none; } .inv-info { display: grid; } #invMeta { width: 100%; } }
@@ -161,19 +166,23 @@
         <div class="total num"><span>Total</span><span id="total">$0</span></div>
         <div class="num" id="dueRow" style="display:flex;justify-content:space-between;font-weight:600" hidden><span>10% deposit due now</span><span id="due"></span></div>
         <p class="muted small">Prices cover the work listed above, not trailer space. If the work changes, we'll send an updated quote before doing anything extra.</p>
-        <div id="jobFields" style="display:grid;gap:16px">
-          <div id="addrs" style="display:grid;gap:16px"></div>
-          <div><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px"><div><label for="when">Start day</label><input id="when" type="date"></div><div><label for="time">Start time</label><select id="time"><option value="">Choose</option><option>Any time</option><option>7:00 AM</option><option>8:00 AM</option><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option></select></div></div><p class="muted small">We'll text you to confirm the day and time.</p></div>
-          <div><label for="access">Anything we should know (optional)</label><textarea id="access" maxlength="800" placeholder="Where to park, who to meet, any deadline"></textarea><p class="muted small">Please don't put gate or lock codes here. Text those to us.</p></div>
-        </div>
-        <div><label for="name">Your name</label><input id="name" maxlength="100" autocomplete="name"></div>
-        <div id="reach" style="display:grid;gap:16px">
-          <div><label for="phone">Mobile number</label><input id="phone" type="tel" inputmode="tel" maxlength="30" autocomplete="tel"><p class="muted small">We'll text you here to confirm the day.</p></div>
-          <div><label for="mail">Email (optional)</label><input id="mail" type="email" inputmode="email" maxlength="120" autocomplete="email"></div>
+        <div id="check">
+          <div class="pad-head"><h2 id="checkHead">Check your info</h2><button class="link" type="button" id="edit">Edit</button></div>
+          <dl class="known" id="known"></dl>
+          <div id="boxes">
+            <div id="gName"><label for="name">Your name</label><input id="name" maxlength="100" autocomplete="name"></div>
+            <div id="gPhone"><label for="phone">Mobile number</label><input id="phone" type="tel" inputmode="tel" maxlength="30" autocomplete="tel"></div>
+            <div id="gMail"><label for="mail">Email (optional)</label><input id="mail" type="email" inputmode="email" maxlength="120" autocomplete="email"></div>
+            <div id="addrs"></div>
+            <div id="gWhen"><div class="two"><div><label for="when">Start day</label><input id="when" type="date"></div><div><label for="time">Start time</label><select id="time"><option value="">Choose</option><option>Any time</option><option>7:00 AM</option><option>8:00 AM</option><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option></select></div></div></div>
+          </div>
+          <details class="more"><summary>Add a note (optional)</summary><label for="access" class="small">Where to park, who to meet, any deadline</label><textarea id="access" maxlength="800"></textarea><p class="muted small">Please don't put gate or lock codes here. Text those to us.</p></details>
+          <label class="agree"><input type="checkbox" id="sure"><span>My info is correct</span></label>
         </div>
         <p class="err" id="err" role="alert"></p>
         <button class="btn wide" id="send" type="submit" disabled>Choose an option for each site</button>
         <p class="muted small" id="terms">By accepting, you approve the work and price you selected and agree to the <button class="tlink" type="button" data-terms>job terms</button>.</p>
+        <button class="link" type="button" id="noThanks" hidden>No thanks, decline this quote</button>
       </div>
     </form>
   </div>
@@ -191,6 +200,7 @@
   </details>
 </main>
 <footer><div class="wrap">All Clear Hauling LLC. Questions? <a href="sms:+19494331457">Text (949) 433-1457</a></div></footer>
+<script src="address.js"></script>
 <script>
 (function () {
   var NTFY = "https://ntfy.sh/allclear-quotes-j95a5zpqk6z4s9y7";
@@ -235,8 +245,8 @@
     var x = await fetch(NTFY + "?title=" + encodeURIComponent(title) + "&priority=high&click=" + encodeURIComponent(new URL("quote-maker.html", location.href).href), { method: "POST", body: body });
     if (!x.ok) throw new Error("not sent");
   }
-  // Link data: [id, customer, sent date, good-until date, note, [[site, location, work, price, extra work, premium price, [[price line, amount], ...]], ...], pay: F full, D 10% deposit, N after, public key for answers]
-  // Payment link data, sent after the job: ["PAY", quote id, customer, amount, work, public key for answers, [[site, work, [[price line, amount], ...], total, address], ...], { d: invoice date, w: work finished }]. Then "." and a 22-character stamp from the owner's app that lets the copy be emailed. A signed copy has "." and the signed record instead.
+  // Link data: [id, customer, sent date, good-until date, note, [[site, location, work, price, extra work, premium price, [[price line, amount], ...]], ...], pay: F full, D 10% deposit, N after, public key for answers, what we know: { n: name, p: phone, e: email, d: start day, t: start time }]
+  // Payment link data, sent after the job: ["PAY", quote id, customer, amount, work, public key for answers, [[site, work, [[price line, amount], ...], total, address], ...], { d: invoice date, w: work finished, n: name, e: email }]. Then "." and a 22-character stamp from the owner's app that lets the copy be emailed. A signed copy has "." and the signed record instead.
   var q, last = "acq-last";
   if (/[?&]paid=1/.test(location.search)) { // back from Stripe
     var p = null; try { p = JSON.parse(localStorage.getItem(last)); } catch (e) {}
@@ -367,6 +377,7 @@
       return;
     }
 
+    $("signName").value = String(info.n || ""); $("signMail").value = String(info.e || ""); $("typedBox").textContent = $("signName").value || "Your name"; // filled in, so they only check it
     // Signature pad
     var pad = $("pad"), g = pad.getContext("2d"), ink = [], now = null, typed = false;
     function fit() { var b = pad.getBoundingClientRect(), k = window.devicePixelRatio || 1; if (!b.width) return; pad.width = b.width * k; pad.height = b.height * k; draw(); }
@@ -411,7 +422,7 @@
     });
   }
 
-  var id = q[0], sites = q[5], key = "acq-" + hash, picks = sites.map(function () { return null; });
+  var id = q[0], sites = q[5], key = "acq-" + hash, picks = sites.map(function (s) { return s[5] ? null : "B"; }), only = sites.length === 1 && !sites[0][5]; // one price needs no choosing
   function price(i) { return picks[i] === "P" ? sites[i][5] : picks[i] === "B" ? sites[i][3] : 0; }
   function total() { return sites.reduce(function (t, s, i) { return t + price(i); }, 0); }
   var plan = "N"; // they pay after the job, from the invoice
@@ -444,119 +455,66 @@
     if (s[1]) box.appendChild(el("p", "loc", s[1]));
     var opts = el("div", "opts");
     function opt(v, name, amount, work, lead, lines, sum) {
-      var l = el("label", "opt"), r = el("input"); r.type = "radio"; r.name = "s" + i; r.value = v;
+      var l = el(only ? "div" : "label", only ? "opt plainopt" : "opt"), r = el("input"); r.type = "radio"; r.name = "s" + i; r.value = v; r.checked = picks[i] === v;
       r.addEventListener("change", function () { picks[i] = v; refresh(); });
-      l.appendChild(r); l.appendChild(el("b", "", name)); l.appendChild(el("span", "price num", amount));
+      if (!only) l.appendChild(r); l.appendChild(el("b", "", name)); l.appendChild(el("span", "price num", amount));
       if (work) { var u = list(work); if (lead) u.insertBefore(el("li", "", lead), u.firstChild); l.appendChild(u); }
       if (lines && lines.length) l.appendChild(rows(lines, sum));
       opts.appendChild(l);
     }
-    opt("B", s[5] ? "Basic" : "Accept", money(s[3]), s[2], "", s[6], s[3]);
+    opt("B", s[5] ? "Basic" : only ? "What we'll do" : "Accept", money(s[3]), s[2], "", s[6], s[3]);
     if (s[5]) opt("P", "Premium", money(s[5]), s[4] || " ", "Everything in Basic", s[6] && [["Basic", s[3]], ["Premium work", Math.round((s[5] - s[3]) * 100) / 100]], s[5]);
-    opt("N", "No thanks", "", "");
+    if (!only) opt("N", "No thanks", "", "");
     box.appendChild(opts); $("sites").appendChild(box);
   });
 
   // Exact address for each site, filled in with whatever we already have. Older links without a key send answers in the open, so they skip this.
-  var addrs = !q[7] ? [] : sites.map(function (s, i) {
-    var d = el("div"), l = el("label", "", sites.length > 1 ? "Exact address for " + s[0] : "Exact job address"), x = el("input"), hold = el("div", "finder");
-    x.id = l.htmlFor = "addr" + i; x.maxLength = 200; x.placeholder = "Number, street and city";
-    var u = el("input"), ul = el("label", "", "Unit (optional)"), z = el("input"), zl = el("label", "", "ZIP code"), pair = el("div"), zd = el("div"), ud = el("div"); u.id = ul.htmlFor = "unit" + i; u.maxLength = 30; u.autocomplete = "off";
-    z.id = zl.htmlFor = "zip" + i; z.maxLength = 10; z.inputMode = "numeric"; z.autocomplete = "postal-code"; z.placeholder = "5 digits"; pair.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px";
-    zd.append(zl, z); ud.append(ul, u); pair.append(zd, ud);
-    hold.appendChild(x); d.appendChild(l); d.appendChild(hold); d.appendChild(pair); $("addrs").appendChild(d); x.box = d; x.unit = u; x.zip = z;
-    if (fullAddress(s[1] || "")) { x.value = s[1]; splitZip(x); }
-    finder(x, hold, s[1] || ""); x.addEventListener("change", function () { splitZip(x); });
-    return x;
-  });
-  if (!addrs.length) { $("addrs").style.display = "none"; $("reach").style.display = "none"; }
+  var addrs = !q[7] ? [] : sites.map(function (s, i) { return acAddress($("addrs"), i, sites.length > 1 ? "Exact address for " + s[0] : "Exact job address", s[1]); });
 
-  // A street with a number, then a California ZIP.
-  function fullAddress(v) { var z = /^(.*[a-z].*\D)(9\d{4})(-\d{4})?\b/i.exec(v.trim()); return !!z && /\d/.test(z[1]); }
-  // A ZIP typed or pasted at the end of the address moves to its own box.
-  function splitZip(x) { var m = /^(.*[a-z].*?)[\s,]+(9\d{4}(?:-\d{4})?)(?:,?\s*(?:USA|United States))?$/i.exec(x.value.trim()); if (m && fullAddress(x.value)) { x.value = m[1]; x.zip.value = m[2]; } }
-  function whole(x) { var a = withUnit(x); return a + (/\bCA$/i.test(a) ? " " : ", CA ") + x.zip.value.trim(); }
-  function withUnit(x) {
-    var a = x.value.trim().replace(/\s+/g, " ").replace(/,$/, ""), u = x.unit.value.trim(); if (!u) return a;
-    if (/^#?\w{1,6}$/.test(u) && /\d|^.$/.test(u)) u = "Unit " + u.replace("#", "");
-    var c = a.indexOf(","); return c < 0 ? a + ", " + u : a.slice(0, c) + " " + u + a.slice(c);
+  // What we already know about them, so they only check it. A part shows as boxes when it's missing, or after they tap Edit.
+  var me = q[8] || {}, now = new Date(), today = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2), editing = false, known = [];
+  function str(v) { return typeof v === "string" ? v : ""; }
+  $("name").value = str(me.n); $("phone").value = str(me.p); $("mail").value = str(me.e); $("when").min = today;
+  if (/^\d{4}-\d\d-\d\d$/.test(me.d) && me.d >= today) {
+    $("when").value = me.d; var at = str(me.t) || "Any time";
+    if (![].some.call($("time").options, function (o) { return o.text === at; })) $("time").add(new Option(at));
+    $("time").value = at;
   }
-  // Suggests real addresses while they type (free OpenStreetMap lookup). Only the address text is sent. They can always type their own.
-  function finder(x, hold, near) {
-    var list = el("div", "found"), say = el("p", "muted small"), items = [], at = -1, timer, stop, seen = {}, id = x.id + "-list";
-    var WORDS = { st: "street", ave: "avenue", av: "avenue", bl: "boulevard", blv: "boulevard", blvd: "boulevard", dr: "drive", rd: "road", ln: "lane", ct: "court", cir: "circle", pl: "place", pk: "parkway", pkw: "parkway", pkwy: "parkway", hw: "highway", hwy: "highway", ter: "terrace", trl: "trail", n: "north", s: "south", e: "east", w: "west" };
-    list.id = id; list.hidden = true; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", "Address suggestions"); say.setAttribute("role", "status"); say.hidden = true;
-    x.setAttribute("role", "combobox"); x.setAttribute("aria-autocomplete", "list"); x.setAttribute("aria-expanded", "false"); x.setAttribute("aria-controls", id); x.setAttribute("autocomplete", matchMedia("(pointer: coarse)").matches ? "street-address" : "off");
-    hold.appendChild(list); hold.parentNode.insertBefore(say, hold.nextSibling);
-    function words(t) { return t.toLowerCase().replace(/['.]/g, "").split(/[^a-z0-9]+/).filter(Boolean).map(function (w) { return WORDS[w] || w; }); }
-    function tell(t) { say.textContent = t; say.hidden = !t; }
-    function close() { list.hidden = true; at = -1; x.setAttribute("aria-expanded", "false"); x.removeAttribute("aria-activedescendant"); }
-    function mark(i) { at = i; [].forEach.call(list.querySelectorAll("[role=option]"), function (o, j) { o.setAttribute("aria-selected", j === i); }); x.setAttribute("aria-activedescendant", id + i); }
-    function pick(i) {
-      var a = items[i]; close(); clearTimeout(timer); if (stop) stop.abort();
-      x.value = a.line + ", " + a.city + ", CA"; x.zip.value = a.zip;
-      if (a.zip) { tell(""); x.unit.focus(); } else { tell("Now add the ZIP code."); x.zip.focus(); }
-    }
-    function draw() {
-      list.textContent = ""; at = -1;
-      items.forEach(function (a, i) {
-        var o = el("div"); o.id = id + i; o.setAttribute("role", "option"); o.setAttribute("aria-selected", "false"); o.appendChild(el("b", "", a.line)); o.appendChild(el("span", "muted small", a.city + ", CA" + (a.zip ? " " + a.zip : ". Add your ZIP code next.")));
-        o.addEventListener("mousedown", function (e) { e.preventDefault(); }); o.addEventListener("click", function () { pick(i); }); list.appendChild(o);
-      });
-      list.appendChild(el("p", "muted small", "Not listed? Keep typing your address. Suggestions \u00a9 OpenStreetMap."));
-      list.hidden = !items.length; x.setAttribute("aria-expanded", String(!!items.length));
-    }
-    function ask(t, layers) {
-      var u = "https://photon.komoot.io/api/?limit=15&lang=en&lat=33.68&lon=-117.83&bbox=-119.6,32.5,-115.9,34.9&q=" + encodeURIComponent(t) + layers.map(function (l) { return "&layer=" + l; }).join("");
-      if (seen[u]) return Promise.resolve(seen[u]);
-      return fetch(u, { signal: stop.signal }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { return seen[u] = d.features.map(function (f) { return f.properties; }); });
-    }
-    // Keeps only results that fit every word they typed. A house needs the same number; a street gets their number, without a guessed ZIP.
-    function fit(found, num, want) {
-      var out = [], had = {};
-      found.forEach(function (p) {
-        var house = !!p.housenumber, road = house ? p.street : p.name, city = p.city || p.town || p.village; if (!road || !city || p.countrycode !== "US" || p.state && p.state !== "California") return;
-        if (house && p.housenumber.toLowerCase() !== num) return;
-        var have = words(road + " " + city + " ca california " + (p.postcode || "")); if (!want.every(function (w) { return have.some(function (h) { return h.indexOf(w) === 0; }); })) return;
-        if (!want.some(function (w) { return !/^(north|south|east|west)$/.test(w) && words(road).some(function (h) { return h.indexOf(w) === 0; }); })) return;
-        var line = num.toUpperCase() + " " + road, k = (line + city).toLowerCase(); if (had[k]) { return; } had[k] = 1;
-        out.push({ line: line, city: city, zip: house && /^\d{5}/.test(p.postcode || "") ? p.postcode.slice(0, 5) : "" });
-      });
-      return out.sort(function (a, b) { function r(i) { return (near && near.toLowerCase().indexOf(i.city.toLowerCase()) >= 0 ? 0 : 2) + (i.zip ? 0 : 1); } return r(a) - r(b); }).slice(0, 5);
-    }
-    function look() {
-      var t = x.value.trim(), m = /^(\d+[a-z]?)\s+(.{3,})$/i.exec(t); if (stop) stop.abort();
-      if (!m || fullAddress(t)) { items = []; close(); return; }
-      stop = new AbortController(); var mine = stop, num = m[1].toLowerCase(), want = words(m[2]);
-      ask(t, ["house", "street"]).then(function (a) {
-        var got = fit(a, num, want); if (got.length) return got;
-        return ask(m[2], ["street"]).then(function (b) { return fit(b, num, want); });
-      }).then(function (got) { if (mine !== stop || document.activeElement !== x) return; items = got; draw(); }, function () { if (mine === stop) { items = []; close(); } });
-    }
-    x.addEventListener("input", function () { tell(""); clearTimeout(timer); timer = setTimeout(look, 350); });
-    x.addEventListener("blur", function () { close(); });
-    document.addEventListener("pointerdown", function (e) { if (!hold.contains(e.target)) close(); });
-    x.addEventListener("keydown", function (e) {
-      if (list.hidden) return;
-      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); mark((at + (e.key === "ArrowDown" ? 1 : at < 0 ? 0 : -1) + items.length) % items.length); }
-      else if (e.key === "Enter" && at >= 0) { e.preventDefault(); pick(at); }
-      else if (e.key === "Escape") { e.preventDefault(); close(); }
-    });
-  }
+  function longDay(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }); }
+  function startText() { return longDay($("when").value) + ($("time").value === "Any time" ? ", any time" : " at " + $("time").value); }
+  // Each part: its boxes, its name in the summary, its text, and what's wrong with it (null when it's fine).
+  var parts = [
+    { box: $("gName"), label: "Name", text: function () { return $("name").value.trim(); }, bad: function () { return $("name").value.trim() ? null : [$("name"), "Please add your name."]; } }
+  ].concat(!addrs.length ? [] : [
+    { box: $("gPhone"), label: "Mobile", text: function () { return $("phone").value.trim(); }, bad: function () { return /^1?\d{10}$/.test($("phone").value.replace(/\D/g, "")) ? null : [$("phone"), "Please add your 10-digit mobile number."]; } },
+    { box: $("gMail"), label: "Email", text: function () { return $("mail").value.trim(); }, bad: function () { var m = $("mail").value.trim(); return !m || /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(m) ? null : [$("mail"), "Please check your email address."]; } }
+  ], addrs.map(function (x, i) { return { box: x.box, site: i, label: addrs.length > 1 ? sites[i][0] : "Address", text: x.whole, bad: x.bad }; }), [
+    { box: $("gWhen"), label: "Start", text: startText, bad: function () {
+      return !$("when").value ? [$("when"), "Please pick the day you'd like us to start."] : $("when").value < today ? [$("when"), "Please pick today or a later day."] : !$("time").value ? [$("time"), "Please pick a start time, or choose Any time."] : null; } }
+  ]);
+  function settle() { known = parts.filter(function (x) { return !x.bad() && x.text(); }); }
+  settle();
+  $("edit").addEventListener("click", function () {
+    if (editing) { var wrong = parts.filter(inUse).map(function (x) { return x.bad(); }).filter(Boolean)[0]; if (wrong) { $("err").textContent = wrong[1]; wrong[0].focus(); return; } settle(); }
+    $("err").textContent = ""; editing = !editing; refresh(); if (editing) $("name").focus();
+  });
+  function inUse(x) { return x.site == null || picks[x.site] !== "N"; }
 
   function refresh() {
-    addrs.forEach(function (x, i) { x.box.hidden = picks[i] === "N"; });
     var ready = picks.every(Boolean), none = picks.every(function (p) { return p === "N"; });
     $("total").textContent = money(total());
     $("send").disabled = !ready;
-    $("send").textContent = !ready ? "Choose an option for each site" : none ? "Decline quote" : due(total()) ? "Accept and pay " + money(due(total())) : "Accept for " + money(total());
+    $("send").textContent = !ready ? "Choose an option for each site" : none ? "Decline quote" : due(total()) ? "Accept and pay " + money(due(total())) : "Accept for " + money(total()); $("noThanks").hidden = !only; $("noThanks").textContent = none ? "Go back to the quote" : "No thanks, decline this quote";
     $("dueRow").hidden = !(plan === "D" && total()); $("due").textContent = money(due(total()));
     $("terms").textContent = "By accepting, you approve the work and price you selected and agree to the "; var jt = el("button", "tlink", "job terms"); jt.type = "button"; jt.setAttribute("data-terms", ""); $("terms").append(jt, "." + (due(total()) ? " You'll pay securely on Stripe." + (plan === "D" ? " The rest is due after the work is done." : "") : " Nothing is due now. We'll text an invoice to sign and pay after the job is done."));
-    $("jobFields").style.display = none ? "none" : "grid"; if (addrs.length) $("reach").style.display = none ? "none" : "grid"; $("terms").hidden = none;
+    $("terms").hidden = none; $("check").hidden = none; if (none) return;
+    var list = editing ? [] : known.filter(inUse), shown = $("known"); shown.textContent = ""; shown.hidden = !list.length;
+    parts.forEach(function (x) { x.box.hidden = !inUse(x) || list.indexOf(x) >= 0; }); if (!addrs.length) $("gPhone").hidden = $("gMail").hidden = true;
+    list.forEach(function (x) { shown.append(el("dt", "", x.label), el("dd", "", x.text())); });
+    $("checkHead").textContent = list.length ? "Check your info" : "Your info"; $("edit").textContent = editing ? "Done" : "Edit"; $("edit").hidden = !editing && !list.length;
   }
-  if (sites.length === 1) $("send").textContent = "Choose an option";
-  var now = new Date(), today = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
-  $("when").min = today;
+  refresh(); if (sites.length === 1 && !only) $("send").textContent = "Choose an option";
+  $("noThanks").addEventListener("click", function () { picks[0] = picks[0] === "N" ? "B" : "N"; $("err").textContent = ""; refresh(); });
   if (today > q[3]) {
     $("expired").textContent = "This quote has expired. Text us and we'll send an updated one."; $("expired").hidden = false;
     $("answer").hidden = true; document.querySelectorAll("#sites input").forEach(function (x) { x.disabled = true; });
@@ -565,24 +523,16 @@
   $("form").addEventListener("submit", function (e) {
     e.preventDefault();
     if ($("send").disabled) return;
-    var name = $("name").value.trim(), phone = $("phone").value.trim(), mail = $("mail").value.trim(), start = $("when").value;
+    var name = $("name").value.trim(), phone = $("phone").value.trim(), mail = $("mail").value.trim();
     var yes = picks.some(function (p) { return p !== "N"; }), more = yes && addrs.length;
-    function stopAt(x, t) { $("err").textContent = t; x.focus(); }
-    addrs.forEach(splitZip);
-    var used = addrs.filter(function (x, i) { return picks[i] !== "N"; }), short = used.filter(function (x) { return !/\d.*[a-z]{2}|[a-z]{2}.*\d/i.test(x.value); })[0], noZip = used.filter(function (x) { return !/^9\d{4}(-\d{4})?$/.test(x.zip.value.trim()); })[0];
-    if (short) return stopAt(short, "Please add the full job address: number, street and city.");
-    if (noZip) return stopAt(noZip.zip, "Please add the 5-digit ZIP code for the job.");
-    if (yes && !start) return stopAt($("when"), "Please pick the day you'd like us to start.");
-    if (yes && start < today) return stopAt($("when"), "Please pick today or a later day.");
-    if (yes && !$("time").value) return stopAt($("time"), "Please pick a start time, or choose Any time.");
-    if (!name) return stopAt($("name"), "Please add your name.");
-    if (more && !/^1?\d{10}$/.test(phone.replace(/\D/g, ""))) return stopAt($("phone"), "Please add your 10-digit mobile number.");
-    if (more && mail && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(mail)) return stopAt($("mail"), "Please check your email address.");
+    var wrong = yes && parts.filter(inUse).map(function (x) { return x.bad(); }).filter(Boolean)[0];
+    if (wrong) { if (!wrong[0].offsetParent) { editing = true; refresh(); } $("err").textContent = wrong[1]; wrong[0].focus(); return; }
+    if (yes && !$("sure").checked) { $("err").textContent = "Please check the box to confirm your info is correct."; $("sure").focus(); return; }
     $("err").textContent = "";
     var r = { yes: yes, total: total(), due: yes ? due(total()) : 0, lines: sites.map(function (s, i) { return s[0] + ": " + label(i); }).join("\n") };
-    var body = [q[1] + ", quote " + id, r.lines, yes ? "Total: " + money(r.total) : "", r.due ? "Paying now: " + money(r.due) + " (not confirmed yet)" : "", "Answered by: " + name, more ? "Phone: " + phone : "", more && mail ? "Email: " + mail : "",
-      addrs.map(function (x, i) { return picks[i] === "N" ? "" : "Address for " + sites[i][0] + ": " + whole(x); }).filter(Boolean).join("\n"),
-      yes ? "Start: " + new Date(start + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ($("time").value === "Any time" ? ", any time" : " at " + $("time").value) : "", yes && $("access").value.trim() ? "Notes: " + $("access").value.trim() : "",
+    var body = [q[1] + ", quote " + id, r.lines, yes ? "Total: " + money(r.total) : "", r.due ? "Paying now: " + money(r.due) + " (not confirmed yet)" : "", name ? "Answered by: " + name : "", more ? "Phone: " + phone : "", more && mail ? "Email: " + mail : "",
+      addrs.map(function (x, i) { return picks[i] === "N" ? "" : "Address for " + sites[i][0] + ": " + x.whole(); }).filter(Boolean).join("\n"),
+      yes ? "Start: " + startText() : "", yes && $("access").value.trim() ? "Notes: " + $("access").value.trim() : "",
       "Ref: " + id + " " + picks.join("") + " " + r.total].filter(Boolean).join("\n");
     var was = $("send").textContent; $("send").disabled = true; $("send").textContent = "Sending...";
     notify((yes ? "Quote " + id + " accepted" + (r.due ? ", paying now" : "") : "Quote " + id + " declined"), body, q[7])

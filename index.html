@@ -123,6 +123,14 @@
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .err { color: #a3261b; font-weight: 600; }
   .err:empty { display: none; }
+  .finder { position: relative; }
+  .found { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); background: var(--white); border: 2px solid var(--ink); border-radius: 4px; overflow: hidden; }
+  .found [role=option] { padding: 13px 14px; cursor: pointer; border-bottom: 1px solid var(--rule); line-height: 1.3; }
+  .found [role=option][aria-selected=true], .found [role=option]:hover { background: #f1efe9; }
+  .found b, .found span { display: block; }
+  .found p { margin: 0; padding: 8px 14px; }
+  .muted { color: var(--muted); } .small { font-size: .95rem; }
+  #when, #time { height: 52px; min-width: 0; }
   .note { font-size: .95rem; color: var(--muted); }
   .sent { border-top: 2px solid var(--ink); padding-top: 22px; }
   .sent p { margin-top: 8px; color: var(--muted); }
@@ -259,11 +267,13 @@
         </fieldset>
         <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required></div>
         <div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
+        <div class="full"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required></div>
         <div class="full" id="bizRow" hidden><label for="business">Business name</label><input id="business" name="business" autocomplete="organization"></div>
-        <div><label for="city" id="cityLabel">City or ZIP</label><input id="city" name="city" autocomplete="postal-code" required></div>
-        <div><label for="service">Type of work</label><select id="service" name="service"></select></div>
-        <div class="full"><label for="when" id="whenLabel">When would you like it done?</label><input id="when" name="when"></div>
-        <div class="full"><label for="details" id="detailsLabel">What needs to go?</label><textarea id="details" name="details" required></textarea></div>
+        <div class="full" id="where"></div>
+        <div class="full"><label for="service">Type of work</label><select id="service" name="service"></select></div>
+        <div><label for="when" id="whenLabel">Preferred day (optional)</label><input id="when" name="when" type="date"></div>
+        <div><label for="time">Start time</label><select id="time" name="time"><option>Any time</option><option>7:00 AM</option><option>8:00 AM</option><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option></select></div>
+        <div class="full"><label for="details" id="detailsLabel">What needs to go?</label><textarea id="details" name="details" maxlength="1500" required></textarea></div>
         <div class="full">
           <label for="photos">Photos (optional, up to 5)</label>
           <input id="photos" name="photos" type="file" accept="image/*" multiple>
@@ -307,6 +317,7 @@
   </div>
 </footer>
 
+<script src="address.js"></script>
 <script>
   (function () {
     // Quote requests are pushed to this ntfy topic; subscribe to it in the ntfy app.
@@ -323,6 +334,10 @@
     var thumbs = document.getElementById("thumbs");
     var MAX_PHOTOS = 5;
     var photos = [];
+    var where = acAddress(document.getElementById("where"), 0, "Exact job address", "");
+    var now = new Date();
+    var today = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
+    document.getElementById("when").min = today;
 
     photoInput.addEventListener("change", function () {
       var added = Array.prototype.slice.call(photoInput.files || []);
@@ -340,7 +355,7 @@
 
     // Homeowner / contractor: swap the questions to match who is asking.
     var SERVICES = {
-      Homeowner: ["Garage or storage cleanout", "Furniture or appliances", "Estate or move-out cleanout", "Yard debris", "Remodel debris", "Odd job or small move", "Something else"],
+      Homeowner: ["Garage or storage cleanout", "Furniture or appliances", "Estate or move-out cleanout", "Yard debris", "Remodel debris", "Odd job", "Something else"],
       Contractor: ["Debris load-out and disposal", "Interior site cleanup", "Exterior site cleanup", "Full site cleanup", "Scheduled pickups", "Property turnover", "Something else"]
     };
     function who() { return form.querySelector("input[name=who]:checked").value; }
@@ -348,8 +363,7 @@
       var pro = w === "Contractor";
       form.querySelector("input[name=who][value=" + w + "]").checked = true;
       document.getElementById("bizRow").hidden = !pro;
-      document.getElementById("cityLabel").textContent = pro ? "Site city or ZIP" : "City or ZIP";
-      document.getElementById("whenLabel").textContent = pro ? "Start date or deadline" : "When would you like it done?";
+      where.setLabel(pro ? "Exact site address" : "Exact job address");
       document.getElementById("detailsLabel").textContent = pro ? "Scope of work and site access" : "What needs to go?";
       var sel = document.getElementById("service");
       sel.innerHTML = "";
@@ -384,10 +398,10 @@
 
     function sendPhoto(file, i, total) {
       return shrink(file).then(function (blob) {
-        return base64(blob).then(function (f) { return relay({ t: "Photo " + (i + 1) + " of " + total + ": " + val("name"), b: val("name") + " · " + val("phone") + " · " + val("city"), p: "low", f: f, n: "photo-" + (i + 1) + ".jpg" }); }).catch(function () {
+        return base64(blob).then(function (f) { return relay({ t: "Photo " + (i + 1) + " of " + total + ": " + val("name"), b: val("name") + " · " + val("phone") + " · " + where.whole(), p: "low", f: f, n: "photo-" + (i + 1) + ".jpg" }); }).catch(function () {
         var q = "?filename=" + encodeURIComponent("photo-" + (i + 1) + ".jpg") +
           "&title=" + encodeURIComponent("Photo " + (i + 1) + " of " + total + ": " + val("name")) +
-          "&message=" + encodeURIComponent(val("name") + " · " + val("phone") + " · " + val("city")) +
+          "&message=" + encodeURIComponent(val("name") + " · " + val("phone") + " · " + where.whole()) +
           "&priority=low";
         return fetch(NTFY + q, { method: "PUT", body: blob }).then(function (r) {
           if (!r.ok) throw new Error("photo HTTP " + r.status);
@@ -398,34 +412,48 @@
 
     function val(id) { return (document.getElementById(id).value || "").trim(); }
 
+    // Opens our quote app with this request filled in, so nobody types it twice. The details sit after the #, which is never sent to a server.
+    function quoteLink() {
+      var s = "", o = { k: who(), n: val("name"), p: val("phone"), e: val("email"), a: where.whole(), s: val("service"), x: val("details").slice(0, 500) };
+      if (who() === "Contractor" && val("business")) o.b = val("business");
+      if (val("when")) { o.d = val("when"); o.t = val("time"); }
+      new TextEncoder().encode(JSON.stringify(o)).forEach(function (c) { s += String.fromCharCode(c); });
+      return "https://allclearoc.com/quote-maker.html#req=" + btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
     function buildMessage() { // the first lines are what shows on the lock screen
       var pro = who() === "Contractor";
       return [
         val("name") + (pro && val("business") ? ", " + val("business") : "") + ". Text back at " + val("phone"),
         "",
+        "Email: " + val("email"),
         "What: " + val("service"),
-        "Where: " + val("city"),
-        "When: " + (val("when") || "Flexible"),
+        "Where: " + where.whole(),
+        "When: " + (val("when") ? new Date(val("when") + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + ", " + val("time").replace("Any", "any") : "Flexible"),
         "",
         "Details: " + val("details"),
         "",
-        "Photos: " + (photos.length ? photos.length + ", in the next alerts" : "none")
+        "Photos: " + (photos.length ? photos.length + ", in the next alerts" : "none"),
+        "",
+        "Make their quote (already filled in):",
+        quoteLink()
       ].join("\n");
     }
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (val("company")) { form.hidden = true; sent.hidden = false; return; } // bot trap
-      var missing = ["name", "phone", "city", "details"].filter(function (id) { return !val(id); });
-      if (missing.length) {
-        err.textContent = "Please fill in your name, phone, location and the job details.";
-        document.getElementById(missing[0]).focus();
-        return;
-      }
+      function $(id) { return document.getElementById(id); }
+      var wrong = !val("name") ? [$("name"), "Please add your name."]
+        : !/^1?\d{10}$/.test(val("phone").replace(/\D/g, "")) ? [$("phone"), "Please add your 10-digit phone number."]
+        : !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(val("email")) ? [$("email"), "Please add your email address."]
+        : where.bad() || (val("when") && val("when") < today ? [$("when"), "Please pick today or a later day."]
+        : !val("details") ? [$("details"), "Please tell us about the job."] : null);
+      if (wrong) { err.textContent = wrong[1]; wrong[0].focus(); return; }
       err.textContent = "";
       btn.disabled = true;
       btn.textContent = "Sending...";
-      var title = "New request from a " + who().toLowerCase() + ": " + val("service") + ", " + val("city") + (photos.length ? " (" + photos.length + (photos.length === 1 ? " photo)" : " photos)") : "");
+      var title = "New request from a " + who().toLowerCase() + ": " + val("service") + ", " + where.whole() + (photos.length ? " (" + photos.length + (photos.length === 1 ? " photo)" : " photos)") : "");
       var url = NTFY + "?title=" + encodeURIComponent(title) + "&priority=high";
       relay({ t: title, b: buildMessage() })
         .catch(function () { return fetch(url, { method: "POST", body: buildMessage() }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); }); })
