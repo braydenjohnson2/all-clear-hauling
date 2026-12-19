@@ -123,13 +123,6 @@
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .err { color: #a3261b; font-weight: 600; }
   .err:empty { display: none; }
-  .finder { position: relative; }
-  .found { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px); background: var(--white); border: 2px solid var(--ink); border-radius: 4px; overflow: hidden; }
-  .found [role=option] { padding: 13px 14px; cursor: pointer; border-bottom: 1px solid var(--rule); line-height: 1.3; }
-  .found [role=option][aria-selected=true], .found [role=option]:hover { background: #f1efe9; }
-  .found b, .found span { display: block; }
-  .found p { margin: 0; padding: 8px 14px; }
-  .muted { color: var(--muted); } .small { font-size: .95rem; }
   #when, #time { height: 52px; min-width: 0; }
   .note { font-size: .95rem; color: var(--muted); }
   .sent { border-top: 2px solid var(--ink); padding-top: 22px; }
@@ -269,10 +262,9 @@
         <div><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
         <div class="full"><label for="email">Email</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required></div>
         <div class="full" id="bizRow" hidden><label for="business">Business name</label><input id="business" name="business" autocomplete="organization"></div>
-        <div class="full" id="where"></div>
         <div class="full"><label for="service">Type of work</label><select id="service" name="service"></select></div>
         <div><label for="when" id="whenLabel">Preferred day (optional)</label><input id="when" name="when" type="date"></div>
-        <div><label for="time">Start time</label><select id="time" name="time"><option>Any time</option><option>7:00 AM</option><option>8:00 AM</option><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option></select></div>
+        <div><label for="time">Preferred time</label><select id="time" name="time"><option>Any time</option><option>7:00 AM</option><option>8:00 AM</option><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option></select></div>
         <div class="full"><label for="details" id="detailsLabel">What needs to go?</label><textarea id="details" name="details" maxlength="1500" required></textarea></div>
         <div class="full">
           <label for="photos">Photos (optional, up to 5)</label>
@@ -317,7 +309,6 @@
   </div>
 </footer>
 
-<script src="address.js"></script>
 <script>
   (function () {
     // Quote requests are pushed to this ntfy topic; subscribe to it in the ntfy app.
@@ -334,7 +325,6 @@
     var thumbs = document.getElementById("thumbs");
     var MAX_PHOTOS = 5;
     var photos = [];
-    var where = acAddress(document.getElementById("where"), 0, "Exact job address", "");
     var now = new Date();
     var today = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2);
     document.getElementById("when").min = today;
@@ -363,7 +353,6 @@
       var pro = w === "Contractor";
       form.querySelector("input[name=who][value=" + w + "]").checked = true;
       document.getElementById("bizRow").hidden = !pro;
-      where.setLabel(pro ? "Exact site address" : "Exact job address");
       document.getElementById("detailsLabel").textContent = pro ? "Scope of work and site access" : "What needs to go?";
       var sel = document.getElementById("service");
       sel.innerHTML = "";
@@ -398,10 +387,10 @@
 
     function sendPhoto(file, i, total) {
       return shrink(file).then(function (blob) {
-        return base64(blob).then(function (f) { return relay({ t: "Photo " + (i + 1) + " of " + total + ": " + val("name"), b: val("name") + " · " + val("phone") + " · " + where.whole(), p: "low", f: f, n: "photo-" + (i + 1) + ".jpg" }); }).catch(function () {
+        return base64(blob).then(function (f) { return relay({ t: "Photo " + (i + 1) + " of " + total + ": " + val("name"), b: val("name") + " · " + val("phone"), p: "low", f: f, n: "photo-" + (i + 1) + ".jpg" }); }).catch(function () {
         var q = "?filename=" + encodeURIComponent("photo-" + (i + 1) + ".jpg") +
           "&title=" + encodeURIComponent("Photo " + (i + 1) + " of " + total + ": " + val("name")) +
-          "&message=" + encodeURIComponent(val("name") + " · " + val("phone") + " · " + where.whole()) +
+          "&message=" + encodeURIComponent(val("name") + " · " + val("phone")) +
           "&priority=low";
         return fetch(NTFY + q, { method: "PUT", body: blob }).then(function (r) {
           if (!r.ok) throw new Error("photo HTTP " + r.status);
@@ -415,7 +404,7 @@
     // Opens our quote app with this request filled in, so nobody types it twice. The details sit after the #, which is never sent to a server.
     var reqId = Array.from(crypto.getRandomValues(new Uint8Array(9)), function (c) { return ("0" + c.toString(16)).slice(-2); }).join("");
     function quoteCode() {
-      var o = { i: reqId, k: who(), n: val("name"), p: val("phone"), e: val("email"), a: where.whole(), s: val("service"), x: val("details").slice(0, 500) };
+      var o = { i: reqId, k: who(), n: val("name"), p: val("phone"), e: val("email"), s: val("service"), x: val("details").slice(0, 500) };
       if (who() === "Contractor" && val("business")) o.b = val("business");
       if (val("when")) { o.d = val("when"); o.t = val("time"); }
       if (photos.length) o.h = photos.length;
@@ -441,7 +430,6 @@
         "",
         "Email: " + val("email"),
         "What: " + val("service"),
-        "Where: " + where.whole(),
         "When: " + (val("when") ? new Date(val("when") + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + ", " + val("time").replace("Any", "any") : "Flexible"),
         "",
         "Details: " + val("details"),
@@ -460,13 +448,13 @@
       var wrong = !val("name") ? [$("name"), "Please add your name."]
         : !/^1?\d{10}$/.test(val("phone").replace(/\D/g, "")) ? [$("phone"), "Please add your 10-digit phone number."]
         : !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(val("email")) ? [$("email"), "Please add your email address."]
-        : where.bad() || (val("when") && val("when") < today ? [$("when"), "Please pick today or a later day."]
-        : !val("details") ? [$("details"), "Please tell us about the job."] : null);
+        : val("when") && val("when") < today ? [$("when"), "Please pick today or a later day."]
+        : !val("details") ? [$("details"), "Please tell us about the job."] : null;
       if (wrong) { err.textContent = wrong[1]; wrong[0].focus(); return; }
       err.textContent = "";
       btn.disabled = true;
       btn.textContent = "Sending...";
-      var title = "New request from a " + who().toLowerCase() + ": " + val("service") + ", " + where.whole() + (photos.length ? " (" + photos.length + (photos.length === 1 ? " photo)" : " photos)") : "");
+      var title = "New request from a " + who().toLowerCase() + ": " + val("service") + (photos.length ? " (" + photos.length + (photos.length === 1 ? " photo)" : " photos)") : "");
       var url = NTFY + "?title=" + encodeURIComponent(title) + "&priority=high";
       locked("Req: " + quoteCode()).catch(function () { return ""; })
         .then(function (k) { return relay({ t: title, b: buildMessage(), k: k }); })

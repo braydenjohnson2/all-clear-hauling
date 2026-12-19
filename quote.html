@@ -94,6 +94,7 @@
   .ink { display: block; width: 100%; max-width: 320px; } .ink path { fill: none; stroke: #111; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
   .sig-by { border-top: 1px solid var(--ink); padding-top: 8px; max-width: 420px; }
   .agree { display: grid; grid-template-columns: 20px 1fr; gap: 12px; font-weight: 400; margin: 0; cursor: pointer; } .agree input { margin-top: 3px; }
+  #visit h2 { font-size: 1.5rem; } #visitDay { font-weight: 600; font-size: 1.2rem; margin: 6px 0 2px; } #visitNote a { color: var(--ink); }
   #check, #boxes, #addrs { display: grid; gap: 16px; } #check h2 { font-size: 1.5rem; } #boxes:not(:has(> :not([hidden]))) { display: none; }
   .known { grid-template-columns: auto 1fr; gap: 8px 18px; margin: 0; padding: 14px; border: 1.5px solid var(--field); border-radius: 3px; background: var(--white); } .known dt { font-size: 1rem; } .known dd { text-align: left; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
   .two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; } .more summary { cursor: pointer; padding: 6px 0; text-decoration: underline; text-underline-offset: 4px; } .more label { margin-top: 8px; }
@@ -166,6 +167,7 @@
         <div class="total num"><span>Total</span><span id="total">$0</span></div>
         <div class="num" id="dueRow" style="display:flex;justify-content:space-between;font-weight:600" hidden><span>10% deposit due now</span><span id="due"></span></div>
         <p class="muted small">Prices cover the work listed above, not trailer space. If the work changes, we'll send an updated quote before doing anything extra.</p>
+        <div id="visit" hidden><h2>When we'll be there</h2><p id="visitDay"></p><p class="muted small" id="visitNote"></p></div>
         <div id="check">
           <div class="pad-head"><h2 id="checkHead">Check your info</h2><button class="link" type="button" id="edit">Edit</button></div>
           <dl class="known" id="known"></dl>
@@ -245,7 +247,7 @@
     var x = await fetch(NTFY + "?title=" + encodeURIComponent(title) + "&priority=high&click=" + encodeURIComponent(new URL("quote-maker.html", location.href).href), { method: "POST", body: body });
     if (!x.ok) throw new Error("not sent");
   }
-  // Link data: [id, customer, sent date, good-until date, note, [[site, location, work, price, extra work, premium price, [[price line, amount], ...]], ...], pay: F full, D 10% deposit, N after, public key for answers, what we know: { n: name, p: phone, e: email, d: start day, t: start time }]
+  // Link data: [id, customer, sent date, good-until date, note, [[site, location, work, price, extra work, premium price, [[price line, amount], ...]], ...], pay: F full, D 10% deposit, N after, public key for answers, what we know: { n: name, p: phone, e: email, d: the day we set, t: the time we set }]
   // Payment link data, sent after the job: ["PAY", quote id, customer, amount, work, public key for answers, [[site, work, [[price line, amount], ...], total, address], ...], { d: invoice date, w: work finished, n: name, e: email }]. Then "." and a 22-character stamp from the owner's app that lets the copy be emailed. A signed copy has "." and the signed record instead.
   var q, last = "acq-last";
   if (/[?&]paid=1/.test(location.search)) { // back from Stripe
@@ -433,7 +435,7 @@
   function finish(r) {
     $("view").hidden = true; $("done").hidden = false;
     $("doneTitle").textContent = r.yes ? "You're all set" : "Thanks for letting us know";
-    $("doneText").textContent = r.yes ? "Quote " + id + " is accepted. We'll text you to confirm the day, and send an invoice to sign and pay after the job is done." : "Quote " + id + " is declined. Text us if anything changes.";
+    $("doneText").textContent = r.yes ? "Quote " + id + " is accepted. " + (r.day ? "We'll see you " + r.day + ". We'll send" : "We'll text you to confirm the day, and send") + " an invoice to sign and pay after the job is done." : "Quote " + id + " is declined. Text us if anything changes.";
     $("doneList").textContent = r.lines + (r.yes ? "\nTotal: " + money(r.total) : "");
     $("payAgain").hidden = !(r.yes && r.due);
     if (r.yes && r.due) {
@@ -475,25 +477,27 @@
   var me = q[8] || {}, now = new Date(), today = now.getFullYear() + "-" + ("0" + (now.getMonth() + 1)).slice(-2) + "-" + ("0" + now.getDate()).slice(-2), editing = false, known = [];
   function str(v) { return typeof v === "string" ? v : ""; }
   $("name").value = str(me.n); $("phone").value = str(me.p); $("mail").value = str(me.e); $("when").min = today;
-  if (/^\d{4}-\d\d-\d\d$/.test(me.d) && me.d >= today) {
-    $("when").value = me.d; var at = str(me.t) || "Any time";
-    if (![].some.call($("time").options, function (o) { return o.text === at; })) $("time").add(new Option(at));
-    $("time").value = at;
-  }
+  // We set the day and time, and they just see it. Quotes from before that change (no q[8]) still let them pick.
+  var ours = !!q[8], visit = /^\d{4}-\d\d-\d\d$/.test(me.d) && me.d >= today ? longDay(me.d) + (str(me.t) && me.t !== "Any time" ? " at " + me.t : ", any time") : "";
   function longDay(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }); }
-  function startText() { return longDay($("when").value) + ($("time").value === "Any time" ? ", any time" : " at " + $("time").value); }
+  function startText() { return ours ? visit : longDay($("when").value) + ($("time").value === "Any time" ? ", any time" : " at " + $("time").value); }
   // Each part: its boxes, its name in the summary, its text, and what's wrong with it (null when it's fine).
   var parts = [
     { box: $("gName"), label: "Name", text: function () { return $("name").value.trim(); }, bad: function () { return $("name").value.trim() ? null : [$("name"), "Please add your name."]; } }
   ].concat(!addrs.length ? [] : [
     { box: $("gPhone"), label: "Mobile", text: function () { return $("phone").value.trim(); }, bad: function () { return /^1?\d{10}$/.test($("phone").value.replace(/\D/g, "")) ? null : [$("phone"), "Please add your 10-digit mobile number."]; } },
     { box: $("gMail"), label: "Email", text: function () { return $("mail").value.trim(); }, bad: function () { var m = $("mail").value.trim(); return !m || /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(m) ? null : [$("mail"), "Please check your email address."]; } }
-  ], addrs.map(function (x, i) { return { box: x.box, site: i, label: addrs.length > 1 ? sites[i][0] : "Address", text: x.whole, bad: x.bad }; }), [
+  ], addrs.map(function (x, i) { return { box: x.box, site: i, label: addrs.length > 1 ? sites[i][0] : "Address", text: x.whole, bad: x.bad }; }), ours ? [] : [
     { box: $("gWhen"), label: "Start", text: startText, bad: function () {
       return !$("when").value ? [$("when"), "Please pick the day you'd like us to start."] : $("when").value < today ? [$("when"), "Please pick today or a later day."] : !$("time").value ? [$("time"), "Please pick a start time, or choose Any time."] : null; } }
   ]);
   function settle() { known = parts.filter(function (x) { return !x.bad() && x.text(); }); }
-  settle();
+  settle(); $("gWhen").hidden = ours;
+  if (ours) {
+    $("visitDay").textContent = visit; $("visitDay").hidden = !visit;
+    $("visitNote").append(visit ? "Need a different day? " : "We'll text you to set the day and time. ");
+    if (visit) { var ask = el("a", "", "Text us"); ask.href = "sms:+19494331457?&body=" + encodeURIComponent("Hi, about quote " + id + ": can we do a different day?"); $("visitNote").append(ask, "."); }
+  }
   $("edit").addEventListener("click", function () {
     if (editing) { var wrong = parts.filter(inUse).map(function (x) { return x.bad(); }).filter(Boolean)[0]; if (wrong) { $("err").textContent = wrong[1]; wrong[0].focus(); return; } settle(); }
     $("err").textContent = ""; editing = !editing; refresh(); if (editing) $("name").focus();
@@ -507,7 +511,7 @@
     $("send").textContent = !ready ? "Choose an option for each site" : none ? "Decline quote" : due(total()) ? "Accept and pay " + money(due(total())) : "Accept for " + money(total()); $("noThanks").hidden = !only; $("noThanks").textContent = none ? "Go back to the quote" : "No thanks, decline this quote";
     $("dueRow").hidden = !(plan === "D" && total()); $("due").textContent = money(due(total()));
     $("terms").textContent = "By accepting, you approve the work and price you selected and agree to the "; var jt = el("button", "tlink", "job terms"); jt.type = "button"; jt.setAttribute("data-terms", ""); $("terms").append(jt, "." + (due(total()) ? " You'll pay securely on Stripe." + (plan === "D" ? " The rest is due after the work is done." : "") : " Nothing is due now. We'll text an invoice to sign and pay after the job is done."));
-    $("terms").hidden = none; $("check").hidden = none; if (none) return;
+    $("terms").hidden = none; $("check").hidden = none; $("visit").hidden = none || !ours; if (none) return;
     var list = editing ? [] : known.filter(inUse), shown = $("known"); shown.textContent = ""; shown.hidden = !list.length;
     parts.forEach(function (x) { x.box.hidden = !inUse(x) || list.indexOf(x) >= 0; }); if (!addrs.length) $("gPhone").hidden = $("gMail").hidden = true;
     list.forEach(function (x) { shown.append(el("dt", "", x.label), el("dd", "", x.text())); });
@@ -529,10 +533,10 @@
     if (wrong) { if (!wrong[0].offsetParent) { editing = true; refresh(); } $("err").textContent = wrong[1]; wrong[0].focus(); return; }
     if (yes && !$("sure").checked) { $("err").textContent = "Please check the box to confirm your info is correct."; $("sure").focus(); return; }
     $("err").textContent = "";
-    var r = { yes: yes, total: total(), due: yes ? due(total()) : 0, lines: sites.map(function (s, i) { return s[0] + ": " + label(i); }).join("\n") };
+    var r = { yes: yes, total: total(), due: yes ? due(total()) : 0, lines: sites.map(function (s, i) { return s[0] + ": " + label(i); }).join("\n"), day: yes && ours ? visit : "" };
     var body = [q[1] + ", quote " + id, r.lines, yes ? "Total: " + money(r.total) : "", r.due ? "Paying now: " + money(r.due) + " (not confirmed yet)" : "", name ? "Answered by: " + name : "", more ? "Phone: " + phone : "", more && mail ? "Email: " + mail : "",
       addrs.map(function (x, i) { return picks[i] === "N" ? "" : "Address for " + sites[i][0] + ": " + x.whole(); }).filter(Boolean).join("\n"),
-      yes ? "Start: " + startText() : "", yes && $("access").value.trim() ? "Notes: " + $("access").value.trim() : "",
+      yes && startText() ? "Start: " + startText() : "", yes && $("access").value.trim() ? "Notes: " + $("access").value.trim() : "",
       "Ref: " + id + " " + picks.join("") + " " + r.total].filter(Boolean).join("\n");
     var was = $("send").textContent; $("send").disabled = true; $("send").textContent = "Sending...";
     notify((yes ? "Quote " + id + " accepted" + (r.due ? ", paying now" : "") : "Quote " + id + " declined"), body, q[7])
