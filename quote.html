@@ -13,9 +13,14 @@
 <link rel="icon" href="all-clear-logo.png">
 <link rel="apple-touch-icon" href="all-clear-logo.png">
 <meta name="theme-color" content="#111111">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>/* Barlow fonts, hosted here (SIL Open Font License, fonts/OFL.txt) so visitors' browsers don't contact Google */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}</style>
 <style>
   :root { --ink: #111; --paper: #f5f4f0; --white: #fff; --rule: #d3d0c7; --field: #a9a69b; --muted: #56544d; --soft: #c2bfb5; --ok: #1f6b3a; --bad: #a3261b; }
   * { box-sizing: border-box; }
@@ -47,6 +52,9 @@
   input[type=radio], input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; }
   textarea { min-height: 92px; resize: vertical; }
   .muted { color: var(--muted); } .small { font-size: .95rem; }
+  footer a { display: inline-block; padding: 8px 0; }
+  .tlink { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .jobterms { margin: 32px 0 8px; border-top: 1px solid var(--rule); padding-top: 16px; } .jobterms summary { font-weight: 600; cursor: pointer; padding: 10px 0; } .jobterms ul { padding-left: 20px; margin: 8px 0 0; } .jobterms li { margin: 0 0 10px; line-height: 1.5; }
   .err { color: var(--bad); font-weight: 600; } .err:empty { display: none; }
   .num { font-variant-numeric: tabular-nums; }
   main.wrap { padding-top: 32px; padding-bottom: 56px; }
@@ -165,10 +173,22 @@
         </div>
         <p class="err" id="err" role="alert"></p>
         <button class="btn wide" id="send" type="submit" disabled>Choose an option for each site</button>
-        <p class="muted small" id="terms">By accepting, you approve the work and price you selected.</p>
+        <p class="muted small" id="terms">By accepting, you approve the work and price you selected and agree to the <button class="tlink" type="button" data-terms>job terms</button>.</p>
       </div>
     </form>
   </div>
+  <details class="jobterms" id="jobTerms" hidden>
+    <summary>Job terms</summary>
+    <ul>
+      <li><b>The price.</b> Your quote covers the work it describes. If there's more to take or the work changes, we'll send an updated quote for you to approve before we do the extra work.</li>
+      <li><b>Rescheduling or cancelling.</b> Text us at least 24 hours before the start time and there's no charge. A deposit is refunded in full. If you cancel later than that, or we arrive and can't get in, we may keep the deposit to cover the trip. If we have to cancel, you get every dollar back.</li>
+      <li><b>Paying.</b> Anything not paid up front is due when the work is done, on the invoice we send you.</li>
+      <li><b>If something isn't right.</b> Text us within 7 days of the job. We'll come back and fix it, or give a fair refund for the part we missed.</li>
+      <li><b>What we can't take.</b> Hazardous materials such as paint, chemicals, fuel, asbestos and medical waste. If we find any, we'll leave them where they are and tell you.</li>
+      <li><b>Access.</b> You confirm we're allowed to be at the site and to remove the items in the quote. Please keep a clear path to the work area. Take out anything you want to keep before we start, because items we haul away can't be brought back.</li>
+      <li><b>Your property.</b> We work with care. If anything gets damaged, tell us before we leave or within 2 days, and we'll make it right.</li>
+    </ul>
+  </details>
 </main>
 <footer><div class="wrap">All Clear Hauling LLC. Questions? <a href="sms:+19494331457">Text (949) 433-1457</a></div></footer>
 <script>
@@ -181,6 +201,8 @@
   var $ = function (id) { return document.getElementById(id); };
   function money(n) { return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function day(s) { return new Date(s + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); }
+  // "job terms" opens the terms box. It must not change the address: the quote itself lives after the # in the link.
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-terms]"); if (!b) return; var d = $("jobTerms"); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); });
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function list(text) {
     var ul = el("ul");
@@ -284,7 +306,7 @@
   function payPage(code, shown, mac) { // shown = a signed record opened from the owner's app
     var ver = MAIL && mac ? 2 : 1, due = q[3], info = q[7] || {}, parts = q[6] || [], store = "acs-" + code, rec = shown || null, paid = false;
     try { if (!shown) rec = JSON.parse(localStorage.getItem(store)); paid = localStorage.getItem("acp-" + code); } catch (e) {}
-    document.title = "Invoice " + q[1] + " | All Clear Hauling"; $("inv").hidden = false;
+    document.title = "Invoice " + q[1] + " | All Clear Hauling"; $("inv").hidden = false; $("jobTerms").hidden = false;
     $("invNo").textContent = q[1]; $("invTo").textContent = q[2];
     [["Invoice date", info.d && day(info.d)], ["Work finished", info.w && day(info.w)], shown && shown.p ? ["Payment", "Paid in full"] : ["Payment due", "On receipt"]].forEach(function (x) { if (x[1]) { $("invMeta").appendChild(el("dt", "", x[0])); $("invMeta").appendChild(el("dd", "", x[1])); } });
     var table = $("invRows"), sum = 0;
@@ -412,7 +434,7 @@
   }
   try { var saved = JSON.parse(localStorage.getItem(key)); if (saved) { finish(saved); return; } } catch (e) {}
 
-  $("view").hidden = false;
+  $("view").hidden = false; $("jobTerms").hidden = false;
   $("title").textContent = "Quote for " + q[1];
   $("meta").textContent = "Quote " + id + ". Sent " + day(q[2]) + ", good until " + day(q[3]) + ".";
   if (q[4]) { $("note").textContent = q[4]; $("note").hidden = false; }
@@ -529,7 +551,7 @@
     $("send").disabled = !ready;
     $("send").textContent = !ready ? "Choose an option for each site" : none ? "Decline quote" : due(total()) ? "Accept and pay " + money(due(total())) : "Accept for " + money(total());
     $("dueRow").hidden = !(plan === "D" && total()); $("due").textContent = money(due(total()));
-    $("terms").textContent = "By accepting, you approve the work and price you selected." + (due(total()) ? " You'll pay securely on Stripe." + (plan === "D" ? " The rest is due after the work is done." : "") : " Nothing is due now. We'll text an invoice to sign and pay after the job is done.");
+    $("terms").textContent = "By accepting, you approve the work and price you selected and agree to the "; var jt = el("button", "tlink", "job terms"); jt.type = "button"; jt.setAttribute("data-terms", ""); $("terms").append(jt, "." + (due(total()) ? " You'll pay securely on Stripe." + (plan === "D" ? " The rest is due after the work is done." : "") : " Nothing is due now. We'll text an invoice to sign and pay after the job is done."));
     $("jobFields").style.display = none ? "none" : "grid"; if (addrs.length) $("reach").style.display = none ? "none" : "grid"; $("terms").hidden = none;
   }
   if (sites.length === 1) $("send").textContent = "Choose an option";
