@@ -102,6 +102,10 @@
   .odd p { color: #3f3d37; }
   .odd p + p { margin-top: 12px; }
 
+  .tree { padding: 40px 0; background: var(--white); border-bottom: 1px solid var(--rule); }
+  .tree .wrap { display: flex; flex-wrap: wrap; gap: 22px 48px; align-items: center; justify-content: space-between; }
+  .tree p { margin-top: 10px; color: var(--muted); }
+
   .quote { background: var(--white); }
   form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .full { grid-column: 1 / -1; }
@@ -186,6 +190,17 @@
       </div>
     </div>
   </div>
+
+  <!-- Shows by itself December 1 to January 15. The dates are in treeSeason() below and in quote-app/app.html. -->
+  <section class="tree" id="tree" hidden>
+    <div class="wrap">
+      <div>
+        <h2>Christmas tree pickup</h2>
+        <p>Done with the tree? We'll carry it out, haul it off and sweep up the needles.</p>
+      </div>
+      <a class="btn" href="#quote" data-who="Homeowner" data-service="Christmas tree pickup">Request tree pickup</a>
+    </div>
+  </section>
 
   <section id="homeowners">
     <div class="wrap split">
@@ -349,21 +364,30 @@
       Homeowner: ["Garage or storage cleanout", "Furniture or appliances", "Estate or move-out cleanout", "Yard debris", "Remodel debris", "Odd job", "Something else"],
       Contractor: ["Debris load-out and disposal", "Interior site cleanup", "Exterior site cleanup", "Full site cleanup", "Scheduled pickups", "Property turnover", "Something else"]
     };
+    // Christmas tree pickup is only offered December 1 to January 15.
+    var TREE = "Christmas tree pickup";
+    function treeSeason(d) { return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 15); }
+    if (treeSeason(now)) { SERVICES.Homeowner.unshift(TREE); document.getElementById("tree").hidden = false; }
     function who() { return form.querySelector("input[name=who]:checked").value; }
     function setWho(w) {
       var pro = w === "Contractor";
       form.querySelector("input[name=who][value=" + w + "]").checked = true;
       document.getElementById("bizRow").hidden = !pro;
-      document.getElementById("detailsLabel").textContent = pro ? "Scope of work and site access" : "What needs to go?";
       var sel = document.getElementById("service");
       sel.innerHTML = "";
       SERVICES[w].forEach(function (s) { sel.add(new Option(s)); });
+      if (!pro) sel.value = "Garage or storage cleanout";
+      askDetails();
     }
+    function askDetails() {
+      document.getElementById("detailsLabel").textContent = who() === "Contractor" ? "Scope of work and site access" : val("service") === TREE ? "How tall is the tree, and where is it now?" : "What needs to go?";
+    }
+    document.getElementById("service").addEventListener("change", askDetails);
     Array.prototype.forEach.call(form.querySelectorAll("input[name=who]"), function (r) {
       r.addEventListener("change", function () { setWho(r.value); });
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-who]"), function (a) {
-      a.addEventListener("click", function () { setWho(a.getAttribute("data-who")); });
+      a.addEventListener("click", function () { setWho(a.getAttribute("data-who")); if (a.hasAttribute("data-service")) { document.getElementById("service").value = a.getAttribute("data-service"); askDetails(); } });
     });
     setWho(who());
 
