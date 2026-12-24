@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Couch, Appliance &amp; Garage Haul-Off Prices in Orange County | All Clear</title>
+<meta name="description" content="Couch pickup from $100, fridge from $140, garage cleanouts and full loads up front. Home haul-off in Orange County and across Southern California.">
+<link rel="canonical" href="https://allclearoc.com/homeowners.html">
+<link rel="icon" href="all-clear-logo.png">
+<link rel="apple-touch-icon" href="all-clear-logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="All Clear Hauling">
+<meta property="og:title" content="Couch, Appliance &amp; Garage Haul-Off Prices in Orange County | All Clear">
+<meta property="og:description" content="Couch pickup from $100, fridge from $140, garage cleanouts and full loads up front. Home haul-off in Orange County and across Southern California.">
+<meta property="og:url" content="https://allclearoc.com/homeowners.html">
+<meta property="og:image" content="https://allclearoc.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="All Clear Hauling. We clear the way.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111111">
+<link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="home">
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="/"><img src="all-clear-wordmark.png" alt="All Clear Hauling, home page" width="160" height="40" fetchpriority="high"></a>
+    <nav aria-label="Main">
+      <a href="#prices">Prices</a>
+      <a class="wide-only" href="#services">What we take</a>
+      <a href="contractors.html">For contractors</a>
+      <a class="btn light" href="#quote">Request a quote</a>
+    </nav>
+  </div>
+</header>
+
+<a class="skip" href="#quote">Skip to the quote form</a>
+<main id="top">
+  <div class="hero">
+    <div class="wrap split">
+      <div>
+        <h1 class="sub">Cleanouts and <span class="keep">haul-off</span> for your home</h1>
+        <p>One couch or the whole garage. Couch pickup starts at $100 in Orange County.</p>
+        <div class="acts"><a class="btn light" href="#quote">Get my price</a><a class="btn line" href="#prices">See prices</a></div>
+        <p class="promise">You approve the price before we start.</p>
+      </div>
+      <img class="lead-pic" src="photos/truck.jpg" width="1024" height="395" alt="Our black pickup and loaded, tarped trailer parked on a neighborhood street">
+    </div>
+  </div>
+
+  <section class="quote" id="quote">
+    <div class="wrap split">
+      <div class="intro">
+        <h2>Get your exact price</h2>
+        <p>Tell us what needs to go and we'll text you the price.</p>
+        <p>Prefer to text? <a href="sms:+19494331457">(949) 433-1457</a></p>
+      </div>
+      <div class="ask">
+        <div class="sent" id="sent" hidden>
+          <h2>Got it</h2>
+          <p>We'll text your exact price to the number you gave us.</p>
+        </div>
+        <form id="quoteForm" novalidate onsubmit="return false" data-who="Homeowner">
+          <div class="full"><label for="details">What needs to go, and what city?</label><textarea id="details" name="details" maxlength="1500" rows="2" placeholder="Couch and a fridge in Irvine" required></textarea></div>
+          <div class="full">
+            <input id="photos" name="photos" type="file" accept="image/*" multiple>
+            <label class="photo-pick" for="photos">Add photos</label>
+            <div class="thumbs" id="thumbs"></div>
+          </div>
+          <div><label for="name">Name</label><input id="name" name="name" autocomplete="name" maxlength="100" required></div>
+          <div><label for="phone">Cell number</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
+          <div class="hp" aria-hidden="true"><label for="company">Company</label><input id="company" name="company" tabindex="-1" autocomplete="off"></div>
+          <div class="full err" id="err" role="alert"></div>
+          <div class="full"><button type="submit" class="btn" id="sendBtn">Text me my price</button></div>
+          <p class="full note">By sending, you agree we can text you about your quote.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="prices" id="prices">
+    <div class="wrap">
+      <h2>What it costs</h2>
+      <p class="lead">Orange County prices. They include carrying it out, loading, hauling and the dump fee. Farther out, send photos and we'll quote it with the drive.</p>
+      <div class="two">
+        <div><h3 class="top">By the item, starting at</h3>
+        <ul class="rows">
+          <li data-item="Couch or loveseat" data-price="100"><h3>Couch or loveseat</h3><span class="cost">$100</span></li>
+          <li data-item="Sectional" data-price="150"><h3>Sectional</h3><span class="cost">$150</span></li>
+          <li data-item="Mattress or box spring" data-price="100"><h3>Mattress or box spring</h3><span class="cost">$100</span></li>
+          <li data-item="Recliner, dresser or desk" data-price="100"><h3>Recliner, dresser or desk</h3><span class="cost">$100</span></li>
+          <li data-item="Washer or dryer" data-price="110"><h3>Washer or dryer</h3><span class="cost">$110</span></li>
+          <li data-item="Fridge or freezer" data-price="140"><h3>Fridge or freezer</h3><span class="cost">$140</span></li>
+          <li data-item="Treadmill or home gym piece" data-price="130"><h3>Treadmill or home gym piece</h3><span class="cost">$130</span></li>
+          <li data-item="Hot tub" data-price="450"><h3>Hot tub<span class="sub">Drained and disconnected</span></h3><span class="cost">$450</span></li>
+        </ul>
+      <div class="tally" id="tally" aria-live="polite" hidden>
+        <p><strong id="tallySum"></strong> <span id="tallyWhat"></span></p>
+        <p>This is a rough price. We'll text you the exact one.</p>
+        <p id="tallyTip" hidden>If it all fits in one truck bed, the load price starts at $199.</p>
+        <a class="btn" id="tallyGo" href="#quote">Get my exact price</a>
+      </div></div>
+        <div><h3 class="top">A load</h3>
+        <ul class="rows">
+          <li><h3>Truck-bed load<span class="sub">A few big items or a small pile</span></h3><span class="cost"><small>from</small> $199</span></li>
+          <li><h3>Half trailer<span class="sub">A room or part of a garage</span></h3><span class="cost"><small>from</small> $399</span></li>
+          <li><h3>Full trailer<span class="sub">A packed garage or most of a move-out</span></h3><span class="cost"><small>from</small> $699</span></li>
+          <li><h3>Remodel debris<span class="sub">Drywall, wood, cabinets, by the load</span></h3><span class="cost"><small>from</small> $249</span></li>
+        </ul></div>
+      </div>
+      <p class="note">Stairs, long carries and heavy material like concrete, dirt, tile and roofing cost more. You see the exact price first.</p>
+      <div class="acts" id="plainGo"><a class="btn" href="#quote">Get my price</a></div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap split">
+      <div class="intro">
+        <h2>What we take</h2>
+        <p>Show us what needs to go. We carry it out from wherever it sits, load it, haul it off and sweep up behind us.</p>
+        <a class="btn" href="#quote">Get my price</a>
+      </div>
+      <ul class="rows">
+        <li><h3>Garage and storage cleanouts</h3><p>One corner or the whole space, including storage units.</p></li>
+        <li><h3>Furniture and appliances</h3><p>Couches, mattresses, dressers, fridges, washers, dryers and stoves.</p></li>
+        <li><h3>Estate and move-out cleanouts</h3><p>One room or the whole house, handled with care.</p></li>
+        <li><h3>Yard debris</h3><p>Branches, dirt, sod, old fencing and patio furniture.</p></li>
+        <li><h3>Remodel debris</h3><p>Drywall, tile, wood and old cabinets from a project at home.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="work-pics" id="work">
+    <div class="wrap">
+      <h2>Our work</h2>
+      <div class="pics">
+        <figure><img src="photos/before.jpg" width="638" height="797" loading="lazy" alt="Pile of broken concrete, stucco and wood against a jobsite fence"><figcaption>Before</figcaption></figure>
+        <figure><img src="photos/loaded.jpg" width="638" height="797" loading="lazy" alt="Our cage trailer loaded with jobsite debris"><figcaption>Loaded</figcaption></figure>
+        <figure><img src="photos/after.jpg" width="638" height="797" loading="lazy" alt="The same jobsite cleared and swept, with an All Clear bin on the slab"><figcaption>All clear</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="odd" id="odd-jobs">
+    <div class="wrap split">
+      <h2>Odd jobs</h2>
+      <div>
+        <p>Not every project needs a full crew. We also take on furniture delivery, assembly and general labor.</p>
+        <p>Tell us what you have going on and we'll let you know if it's a fit.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap split">
+      <h2>Good to know</h2>
+      <div class="faq">
+        <details><summary>How is my price set?</summary><p>We start from the <a href="#prices">prices on this page</a>, then look at your photos for size, weight, stairs and access. You get one price to approve.</p></details>
+        <details><summary>What if the job changes?</summary><p>If there's more to take or the scope grows, we'll send an updated quote for you to approve before we do the extra work.</p></details>
+        <details><summary>What can't you take?</summary><p>Hazardous materials such as paint, chemicals, fuel, asbestos and medical waste. If you aren't sure about something, ask first.</p></details>
+        <details><summary>Where do you work?</summary><p>All across Southern California. The prices on this page are for Orange County. Farther out, we quote the job with the drive included, so add your city or ZIP to your request.</p></details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="verse">"Whatsoever ye do, do it heartily, as to the Lord."<cite>Colossians 3:23</cite></div>
+    <div class="foot">
+      <div><img id="mark" src="all-clear-wordmark.png" alt="All Clear" width="160" height="40" style="touch-action:manipulation;-webkit-user-select:none;user-select:none">All Clear Hauling LLC. Owner-operated in Southern California.</div>
+      <div class="links">
+        <a href="sms:+19494331457">Text (949) 433-1457</a>
+        <a href="https://www.facebook.com/profile.php?id=61597121375108" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/allclearoc/" target="_blank" rel="noopener">Instagram</a>
+        <a href="homeowners.html">Homeowners</a>
+        <a href="contractors.html">Contractors</a>
+        <a href="privacy.html">Privacy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="bar" id="bar">
+  <a class="btn light" href="#quote">Get a quote</a>
+  <a class="btn line" href="sms:+19494331457">Text us</a>
+</div>
+
+<script>function again(old) { var s = document.createElement("script"); s.async = false; s.src = old.getAttribute("src") + "?again"; document.body.appendChild(s); } // a file that fails to load gets one more try</script>
+<script src="send.js" onerror="again(this)"></script>
+<script src="site.js" onerror="again(this)"></script>
+</body>
+</html>
