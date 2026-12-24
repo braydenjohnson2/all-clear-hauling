@@ -231,7 +231,6 @@
     .doors { grid-template-columns: 1fr; }
     .doors .door, .doors a + a .door { padding: 20px 18px 26px; }
     .doors img { height: 22vh; min-height: 150px; }
-    .doors .pile { height: auto; aspect-ratio: 930 / 860; }
     .door-top { padding: 28px 0 24px; }
     .front footer { padding-bottom: 60px; }
     .door-top .wrap { gap: 14px; }
@@ -264,4 +263,60 @@
     .logo img { height: 34px; }
     .pics figure, .pics figure.wide { grid-column: 1 / -1; }
     .pics img { aspect-ratio: 1 / 1; }
+  }
+
+  /* home page: two big buttons */
+  .choose { margin: 0; padding: 22px 24px; background: #f1ecdc; color: #14160f; text-align: center; font-size: clamp(1.7rem, 3.4vw, 2.5rem); }
+  .front .doors { gap: 24px; background: #f1ecdc; padding: 0 max(24px, calc((100vw - 1120px) / 2 + 24px)) 12px; }
+  .front .doors a, .front .doors a + a { background: #14160f; color: #fff; border: 4px solid #14160f; }
+  .front .doors img { height: clamp(150px, 26vh, 260px); }
+  .front .doors .door, .front .doors a + a .door { padding: 14px; }
+  .go { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: #c9b78a; color: #14160f; }
+  .go .who-name { flex: 1; font-size: clamp(2rem, 3.6vw, 3rem) !important; text-decoration: none !important; }
+  .go .ico { flex: none; width: 40px; height: 40px; }
+  .go .arr { flex: none; width: 34px; height: 34px; }
+  .front .doors .what { text-align: center; margin-top: 12px; }
+  .doors a:hover .go, .doors a:active .go { background: #e6d8ae; }
+  .front .doors a:focus-visible { outline: 4px solid #454d2a; outline-offset: 3px; }
+  .unsure { max-width: none; margin: 0; padding: 14px 24px 34px; background: #f1ecdc; color: #14160f; text-align: center; font-size: 1.1rem; }
+  .unsure a { display: inline-block; padding: 10px 4px; font-weight: 600; color: inherit; text-underline-offset: 4px; }
+  @media (max-width: 820px) {
+    .front header.site .wrap { min-height: 56px; }
+    .front .door-top .wrap { padding-top: 16px; padding-bottom: 16px; align-items: center; }
+    .front .door-top h1 { font-size: 2.1rem; }
+    .front .door-top .long { display: none; }
+    .front .door-top .patch { width: 92px; height: 92px; align-self: center; }
+    .choose { padding: 14px 12px 12px; font-size: 1.6rem; }
+    .front .doors { gap: 14px; padding: 0 14px 4px; }
+    .front .doors img { height: 13vh; min-height: 84px; }
+    .front .doors .door, .front .doors a + a .door { padding: 8px; }
+    .go { padding: 12px 14px; }
+    .front .doors .what { margin: 8px 0 2px; font-size: 1.05rem; }
+  }
+  @media (max-width: 820px) {
+    .front .door-top { padding-top: 0; padding-bottom: 0; }
+    .front .door-top .wrap { padding-top: 14px; padding-bottom: 14px; }
+    .front .door-top .tag { margin-top: 6px !important; font-size: 1rem !important; }
+  }
+
+  /* top bar tabs */
+  header.site nav.tabs { gap: 0; border: 2px solid #c9b78a; }
+  header.site nav.tabs a { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 9px 16px; font: 700 1.3rem/1 "Barlow Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .02em; color: #f1ecdc; text-decoration: none; }
+  header.site nav.tabs a:hover { background: #454d2a; text-decoration: none; }
+  header.site nav.tabs a[aria-current] { background: #c9b78a; color: #14160f; text-decoration: none; }
+  header.site nav.tabs .ico { flex: none; width: 24px; height: 24px; }
+  @media (max-width: 1040px) { header.site nav.more-links a.wide-only { display: none; } }
+  @media (max-width: 820px) {
+    header.site { position: static; }
+    html { scroll-padding-top: 12px; }
+    .front header.site .wrap { min-height: 56px; }
+    header.site .wrap { flex-wrap: wrap; row-gap: 0; padding-top: 12px; padding-bottom: 12px; }
+    .front header.site .wrap { padding-top: 0; padding-bottom: 0; }
+    header.site nav.more-links { display: none; }
+    header.site nav.tabs { flex: 1 1 100%; margin-top: 12px; }
+    header.site nav.tabs a { flex: 1; padding: 14px 6px; font-size: 1.4rem; }
+  }
+  @media (max-width: 360px) {
+    header.site nav.tabs a { font-size: 1.2rem; gap: 6px; padding: 14px 4px; }
+    header.site nav.tabs .ico { width: 20px; height: 20px; }
   }
